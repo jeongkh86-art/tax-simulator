@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>임대부동산 법인전환 비용 시뮬레이터</title>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+@font-face {
+  font-family: 'Pretendard';
+  src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2');
+  font-weight: 400;
+}
+:root{
+  --navy:#3B2A1E;
+  --blue:#8E753E;
+  --blue-light:#F3ECDC;
+  --gray-900:#242322;
+  --gray-600:#727272;
+  --gray-300:#DAD7D2;
+  --gray-100:#F6F5F3;
+  --red:#C0392B;
+  --green:#1E7A45;
+  --wine:#8C3327;
+  --amber:#C77713;
+}
+*{box-sizing:border-box;}
+body{
+  font-family:'Pretendard','Malgun Gothic',sans-serif;
+  background:var(--gray-100);
+  margin:0;
+  color:var(--gray-900);
+  padding:24px;
+}
+.wrap{max-width:1180px;margin:0 auto;}
+.header{
+  background:linear-gradient(135deg,var(--navy),#4A452A);
+  color:#fff;
+  border-radius:16px;
+  padding:28px 32px;
+  margin-bottom:20px;
+  position:relative;
+}
+.header .eyebrow{
+  font-size:12px;letter-spacing:1.5px;color:#CBAF74;font-weight:600;text-transform:uppercase;margin-bottom:6px;
+}
+.header h1{margin:0 0 6px;font-size:24px;font-weight:700;padding-right:150px;}
+.header p{margin:0;color:#D9C9A8;font-size:13.5px;line-height:1.5;padding-right:150px;}
+.ppt-export-btn{
+  position:absolute;top:28px;right:32px;
+  background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.35);
+  border-radius:10px;padding:10px 16px;font-size:12.5px;font-weight:700;cursor:pointer;
+  font-family:inherit;display:flex;align-items:center;gap:6px;transition:background 0.15s;
+}
+.ppt-export-btn:hover{background:rgba(255,255,255,0.22);}
+.ppt-export-btn:disabled{opacity:0.6;cursor:default;}
+.ppt-export-btn svg{flex-shrink:0;}
+
+.grid{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start;}
+@media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+.card{
+  background:#fff;border-radius:14px;padding:22px 24px;
+  box-shadow:0 1px 3px rgba(15,30,61,0.08);
+  border:1px solid var(--gray-300);
+}
+.card + .card{margin-top:16px;}
+.card h2{
+  font-size:14px;font-weight:700;margin:0 0 16px;color:var(--navy);
+  display:flex;align-items:center;gap:8px;
+}
+.card h2 .tag{
+  font-size:10.5px;background:var(--blue-light);color:var(--blue);
+  padding:2px 8px;border-radius:20px;font-weight:600;
+}
+
+.field{margin-bottom:16px;}
+.field label{
+  display:block;font-size:12.5px;color:var(--gray-600);font-weight:600;margin-bottom:6px;
+}
+.field .hint{font-size:11px;color:#9AA1AC;margin-top:4px;line-height:1.4;}
+input[type=text], input[type=number]{
+  width:100%;padding:10px 12px;border:1px solid var(--gray-300);border-radius:8px;
+  font-size:14px;font-family:inherit;color:var(--gray-900);
+}
+input[type=text]:focus, input[type=number]:focus{outline:2px solid var(--blue);border-color:var(--blue);}
+
+.seg{display:flex;border:1px solid var(--gray-300);border-radius:8px;overflow:hidden;}
+.seg button{
+  flex:1;padding:9px 6px;border:none;background:#fff;font-size:12.5px;font-weight:600;
+  color:var(--gray-600);cursor:pointer;font-family:inherit;border-right:1px solid var(--gray-300);
+}
+.seg button:last-child{border-right:none;}
+.seg button.active{background:var(--blue);color:#fff;}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--gray-100);}
+.toggle-row:first-child{border-top:none;}
+.toggle-row .label{font-size:13px;font-weight:600;}
+.toggle-row .sub{font-size:11px;color:var(--gray-600);margin-top:2px;}
+.switch{position:relative;width:44px;height:24px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;}
+.slider-t{position:absolute;cursor:pointer;inset:0;background:var(--gray-300);border-radius:24px;transition:.2s;}
+.slider-t:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;}
+input:checked + .slider-t{background:var(--blue);}
+input:checked + .slider-t:before{transform:translateX(20px);}
+
+.result-hero{
+  background:var(--navy);color:#fff;border-radius:14px;padding:26px 28px;margin-bottom:16px;
+  display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;
+}
+.result-hero .big{font-size:34px;font-weight:800;letter-spacing:-0.5px;}
+.result-hero .lbl{font-size:12px;color:#D7BE86;font-weight:600;margin-bottom:6px;}
+.result-hero .badge{
+  font-size:12px;padding:6px 14px;border-radius:20px;font-weight:700;
+}
+.badge.warn{background:#3A2412;color:#F2B33D;}
+.badge.ok{background:#0F3A25;color:#5FD68C;}
+
+.table{width:100%;border-collapse:collapse;font-size:13px;}
+.table th{
+  text-align:left;font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.5px;
+  padding:10px 8px;border-bottom:2px solid var(--gray-300);font-weight:700;
+}
+.table td{padding:12px 8px;border-bottom:1px solid var(--gray-100);vertical-align:top;}
+.table tr.total td{border-top:2px solid var(--navy);border-bottom:none;font-weight:800;padding-top:14px;font-size:14px;}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;}
+.item-name{font-weight:700;}
+.item-desc{font-size:11.5px;color:var(--gray-600);margin-top:2px;line-height:1.4;}
+.pill{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:12px;font-weight:700;margin-left:6px;}
+.pill.high{background:#FBE9E7;color:var(--red);}
+.pill.low{background:#E8F5E9;color:var(--green);}
+
+.note-box{
+  background:var(--blue-light);border-left:3px solid var(--blue);border-radius:8px;
+  padding:14px 16px;font-size:12.5px;color:#5C4425;line-height:1.6;margin-top:16px;
+}
+.note-box b{color:var(--navy);}
+.warn-box{
+  background:#FFF8E6;border-left:3px solid var(--amber);border-radius:8px;
+  padding:14px 16px;font-size:12.5px;color:#6B4E00;line-height:1.6;margin-top:12px;
+}
+.disclaimer{
+  font-size:11px;color:#9AA1AC;line-height:1.6;margin-top:20px;padding-top:16px;border-top:1px dashed var(--gray-300);
+}
+.section-label{font-size:11px;font-weight:700;color:var(--gray-600);margin:18px 0 8px;text-transform:uppercase;letter-spacing:.5px;}
+.section-label:first-child{margin-top:0;}
+
+.hero2{
+  background:#fff;border:1px solid var(--gray-300);border-radius:14px;padding:20px 24px;margin-bottom:16px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+}
+.hero2 .lbl{font-size:12px;color:var(--gray-600);font-weight:600;margin-bottom:4px;}
+.hero2 .big{font-size:26px;font-weight:800;color:var(--wine);letter-spacing:-0.4px;}
+.hero2 .badge{font-size:11.5px;padding:5px 12px;border-radius:20px;font-weight:700;}
+
+.table-wrap{overflow-x:auto;}
+.sh-count-row{display:flex;align-items:center;gap:10px;}
+.sh-count-row input{width:80px;flex-shrink:0;text-align:center;}
+.sh-rows{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
+.sh-row{display:flex;align-items:center;gap:8px;background:var(--gray-100);border-radius:10px;padding:8px 10px;}
+.sh-row-num{
+  flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;
+}
+.sh-row-fields{display:flex;gap:8px;flex:1;flex-wrap:wrap;}
+.sh-rel-groups{display:flex;flex-direction:column;gap:6px;flex:1;min-width:160px;}
+.sh-rel-group{display:flex;align-items:center;gap:6px;}
+.sh-rel-group label{flex:0 0 90px;font-size:10.5px;color:var(--gray-600);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sh-rel-group select{flex:1;padding:6px 8px;font-size:12px;}
+.sh-row-fields .sh-ratio{width:80px;flex-shrink:0;padding:8px 10px;font-size:13px;}
+.sh-row-fields .sh-rel{flex:1;padding:8px 10px;font-size:12.5px;}
+#donorRows.sh-rows{flex-direction:row;flex-wrap:wrap;gap:8px;}
+#donorRows .sh-row{flex:0 0 auto;width:auto;}
+#donorRows .sh-row-fields{flex:none;}
+#donorRows .sh-row-fields .sh-ratio{width:90px;}
+.ratio-sum-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--gray-600);font-weight:600;}
+.matrix-table-wrap{overflow-x:auto;}
+.matrix-table{width:100%;border-collapse:collapse;font-size:12px;}
+.matrix-table th, .matrix-table td{padding:6px 8px;border:1px solid var(--gray-300);text-align:center;vertical-align:middle;}
+.matrix-table thead th{background:var(--gray-100);font-weight:700;color:var(--navy);white-space:nowrap;}
+.matrix-row-label{white-space:nowrap;font-weight:600;color:var(--gray-700);background:var(--gray-100);text-align:left;font-size:11.5px;}
+.matrix-rel-cell{min-width:130px;}
+.matrix-input{width:100%;box-sizing:border-box;padding:6px 6px;font-size:11.5px;}
+.couple-chip{flex-shrink:0;padding:8px 13px;font-size:12px;font-weight:700;border-radius:8px;border:1.5px solid var(--gray-300);background:#fff;color:var(--gray-600);cursor:pointer;white-space:nowrap;}
+.couple-chip:hover{border-color:var(--wine);color:var(--wine);}
+.couple-chip.active{background:var(--wine);border-color:var(--wine);color:#fff;}
+.ratio-sum-row b{font-size:13px;}
+
+.detail-toggle{
+  background:var(--blue-light);color:var(--blue);border:none;border-radius:14px;
+  padding:4px 10px;font-size:10.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.detail-toggle:hover{background:var(--gray-300);}
+.detail-row td{background:var(--gray-100);padding:14px 16px;border-bottom:1px solid var(--gray-300);}
+.calc-steps{display:flex;flex-direction:column;gap:5px;font-size:11.5px;}
+.calc-block{background:#fff;border:1px solid var(--gray-300);border-radius:8px;padding:10px 12px;}
+.calc-block .cb-title{font-weight:700;color:var(--navy);font-size:12px;margin-bottom:6px;}
+.calc-line{display:flex;justify-content:space-between;gap:8px;padding:2px 0;color:var(--gray-600);}
+.calc-line span:last-child{font-variant-numeric:tabular-nums;font-weight:600;color:var(--gray-900);white-space:nowrap;}
+.calc-line.final{border-top:1px dashed var(--gray-300);margin-top:4px;padding-top:6px;font-weight:800;}
+.calc-line.final span:last-child{color:var(--wine);font-size:13px;}
+.req-check{
+  display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--gray-900);
+  padding:6px 0;border-top:1px solid var(--gray-100);
+}
+.req-check:first-child{border-top:none;}
+.req-check .ic{flex-shrink:0;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;margin-top:1px;}
+.req-check .ic.pass{background:var(--green);}
+.req-check .ic.fail{background:var(--red);}
+.req-box{background:var(--gray-100);border-radius:10px;padding:12px 14px;margin-top:10px;}
+
+.ratio-cell{display:flex;align-items:center;gap:8px;}
+.ratio-bar{flex:1;height:8px;background:var(--gray-100);border-radius:6px;overflow:hidden;min-width:50px;}
+.ratio-bar-fill{height:100%;border-radius:6px;}
+.ratio-num{font-size:12px;font-weight:700;width:44px;text-align:right;flex-shrink:0;}
+tr.year-hl{background:var(--blue-light);}
+tr.year-hl td{font-weight:700;}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+@media(max-width:520px){.cmp-grid{grid-template-columns:1fr;}}
+.cmp-box{border:1px solid var(--gray-300);border-radius:10px;padding:14px 16px;}
+.cmp-box .cmp-lbl{font-size:11.5px;color:var(--gray-600);font-weight:600;margin-bottom:6px;}
+.cmp-box .cmp-val{font-size:19px;font-weight:800;color:var(--navy);}
+.cmp-box.win{border-color:var(--wine);background:#FBEDEA;}
+.cmp-box.win .cmp-val{color:var(--wine);}
+.gasu-box{
+  background:linear-gradient(135deg,#0F3A25,#155334);color:#fff;border-radius:12px;padding:18px 20px;margin-top:14px;
+}
+.gasu-box .lbl{font-size:12px;color:#8FE0B3;font-weight:600;margin-bottom:6px;}
+.gasu-box .big{font-size:24px;font-weight:800;}
+.gasu-box .desc{font-size:12px;color:#CDEEDA;margin-top:8px;line-height:1.5;}
+
+.cond-list{list-style:none;margin:0;padding:0;}
+.cond-item{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--gray-100);}
+.cond-item:first-child{border-top:none;}
+.cond-num{
+  flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+}
+.cond-body .cond-title{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.cond-body .cond-desc{font-size:12.5px;color:var(--gray-600);line-height:1.6;}
+.cond-warn{
+  background:#FFF8E6;border-left:3px solid var(--amber);border-radius:8px;padding:14px 16px;
+  font-size:12.5px;color:#6B4E00;line-height:1.6;margin-top:16px;
+}
+
+.flow-summary{
+  background:#fff;border-radius:14px;padding:20px 22px;margin-bottom:16px;
+  border:1px solid var(--gray-300);box-shadow:0 1px 3px rgba(15,30,61,0.08);
+}
+.flow-summary .fs-eyebrow{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.flow-summary h2{margin:0 0 4px;font-size:15px;color:var(--navy);font-weight:800;}
+.flow-summary .fs-sub{margin:0;font-size:11.5px;color:var(--gray-600);line-height:1.5;}
+.flow-track{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.flow-track-wide{flex-direction:row;align-items:stretch;}
+.flow-track-wide .flow-step{flex:1;}
+.flow-track-wide .flow-arrow-h{flex:0 0 32px;}
+@media(max-width:640px){.flow-track-wide{flex-direction:column;}.flow-track-wide .flow-arrow-h{flex:none;}}
+.flow-step{border:1.5px solid var(--gray-300);border-radius:12px;padding:12px 14px;text-align:center;background:var(--gray-100);}
+.flow-step.win{border-color:var(--wine);background:#FBEDEA;}
+.flow-step .fs-tag{font-size:10.5px;color:var(--gray-600);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.flow-step .fs-label{font-size:12px;font-weight:700;color:var(--navy);margin:6px 0 6px;line-height:1.4;}
+.flow-step .fs-val{font-size:20px;font-weight:800;color:var(--gray-900);letter-spacing:-0.3px;}
+.flow-step.win .fs-val{color:var(--wine);}
+.flow-step .fs-crown{font-size:11px;color:var(--wine);font-weight:800;margin-top:6px;height:14px;}
+.flow-arrow-h{display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--blue);font-weight:800;}
+.flow-conclusion{
+  margin-top:14px;font-size:12.5px;color:var(--gray-900);line-height:1.6;
+  background:var(--blue-light);border-left:3px solid var(--blue);border-radius:8px;padding:12px 14px;
+}
+.flow-conclusion b{color:var(--navy);}
+.flow-subtitle{font-size:11px;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;}
+.flow-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.flow-mini{border:1.5px solid var(--gray-300);border-radius:10px;padding:10px 12px;text-align:center;background:var(--gray-100);}
+.flow-mini.win{border-color:var(--wine);background:#FBEDEA;}
+.flow-mini .fs-tag{font-size:10px;color:var(--gray-600);font-weight:700;}
+.flow-mini .fs-val{font-size:16px;font-weight:800;color:var(--gray-900);margin-top:4px;letter-spacing:-0.2px;}
+.flow-mini.win .fs-val{color:var(--wine);}
+tr.traj-hidden{display:none;}
+tr.traj-toggle td{padding:8px;text-align:center;border-bottom:1px solid var(--gray-100);}
+.traj-toggle-btn{
+  background:var(--blue-light);color:var(--blue);border:none;border-radius:20px;
+  padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+.traj-toggle-btn:hover{background:var(--gray-300);}
+.ratio-flow-box{
+  background:var(--gray-100);border:1px solid var(--gray-300);border-radius:12px;
+  padding:20px 22px;margin-top:2px;
+}
+.ratio-flow-box .flow-step{background:#fff;}
+.ratio-flow-box .flow-step.gasu{
+  background:linear-gradient(135deg,#0F3A25,#155334);border-color:#0F3A25;color:#fff;
+}
+.ratio-flow-box .flow-step.gasu .fs-tag{color:#8FE0B3;}
+.ratio-flow-box .flow-step.gasu .fs-val{color:#fff;}
+.ratio-flow-box .flow-step.gasu .fs-label{color:#CDEEDA;}
+.ratio-flow-box .flow-conclusion{background:#fff;}
+
+.branch-diagram{margin-top:18px;}
+
+.branch-diagram{margin-top:18px;}
+
+.jc-sub{margin:-6px 0 18px;font-size:12.5px;color:var(--gray-600);line-height:1.6;}
+.strategy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;align-items:stretch;}
+.strategy-step{border:1.5px solid var(--gray-300);border-radius:10px;padding:10px 8px;text-align:center;background:#fff;font-size:12px;font-weight:700;color:var(--navy);display:flex;flex-direction:column;justify-content:center;}
+.strategy-step.strategy-start{background:#C3AA76;color:#fff;border-color:#C3AA76;}
+.strategy-step.strategy-mid{background:#727272;color:#fff;border-color:#727272;}
+.strategy-step .ss-sub{font-size:10.5px;font-weight:600;color:var(--gray-600);margin-top:4px;}
+.strategy-step.strategy-start .ss-sub{color:#F1E9DA;}
+.strategy-step.strategy-mid .ss-sub{color:#E4E4E4;}
+.strategy-step.strategy-end{border-width:0;color:#fff;}
+.strategy-step.strategy-end-1{background:#C1A872;}
+.strategy-step.strategy-end-2{background:#8E753E;}
+.strategy-step.strategy-end-3{background:#4A452A;}
+.strategy-step.strategy-end .ss-sub{color:rgba(255,255,255,0.85);}
+.strategy-arrow{text-align:center;font-size:15px;color:var(--blue);font-weight:800;line-height:1;}
+.strategy-spacer{text-align:center;font-size:10px;color:var(--gray-500);font-style:italic;display:flex;align-items:center;justify-content:center;padding:4px 0;}
+.strategy-desc{font-size:11px;color:var(--gray-600);line-height:1.55;padding:0 2px;}
+@media(max-width:640px){
+  .strategy-grid{grid-template-columns:1fr;}
+  .strategy-grid > *{grid-column:1 !important;}
+}
+
+.stackbar-legend{display:flex;gap:16px;margin:14px 0;font-size:12.5px;color:var(--gray-600);font-weight:600;flex-wrap:wrap;}
+.stackbar-legend span{display:inline-flex;align-items:center;gap:5px;}
+.stackbar-legend .dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+.stackbar-legend .dot.tax{background:#8E754A;}
+.stackbar-legend .dot.remain{background:#B3B0AA;}
+.stackbar-block{margin-bottom:16px;padding:18px;border-radius:12px;border:1.5px solid var(--gray-300);background:#fff;position:relative;overflow:hidden;}
+.stackbar-block:last-child{margin-bottom:0;}
+.stackbar-tag{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+.stackbar-tag .sb-name{font-size:16px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:6px;}
+.stackbar-tag .sb-total{font-size:14px;color:var(--gray-600);font-weight:700;}
+.sb-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.sb-badge{font-size:12px;padding:4px 11px;border-radius:20px;font-weight:800;white-space:nowrap;}
+.sb-badge.total{background:var(--wine);color:#fff;}
+.sb-badge.child{background:var(--navy);color:#fff;}
+.stackbar-track{display:flex;height:36px;border-radius:9px;overflow:hidden;background:var(--gray-100);}
+.stackbar-seg{height:100%;transition:width .2s;}
+.stackbar-seg.tax{background:#8E754A;}
+.stackbar-seg.remain{background:#B3B0AA;}
+.stackbar-vals{display:flex;justify-content:space-between;margin-top:10px;font-size:15px;flex-wrap:wrap;gap:6px 14px;}
+.stackbar-vals .sv-tax{color:#6B5533;font-weight:700;}
+.stackbar-vals .sv-remain{color:var(--gray-900);font-weight:800;}
+@media(max-width:420px){.stackbar-vals{font-size:13px;}.stackbar-tag .sb-name{font-size:14px;}}
+.branch-root{
+  text-align:center;background:linear-gradient(180deg,#fff,var(--blue-light) 220%);
+  border:1px solid var(--gray-300);border-radius:14px;padding:16px 18px;
+  box-shadow:0 2px 6px rgba(59,42,30,0.06);position:relative;
+}
+.branch-root .br-lbl{font-size:11px;color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.branch-root .br-val{font-size:22px;font-weight:800;color:var(--navy);margin-top:4px;letter-spacing:-0.3px;}
+.branch-svg{display:block;width:100%;height:34px;overflow:visible;}
+.branch-svg path{fill:none;stroke:var(--gray-300);stroke-width:2;stroke-linecap:round;}
+.branch-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:560px){.branch-cols{grid-template-columns:1fr;}}
+.branch-cols.cols-3{grid-template-columns:repeat(3,1fr);}
+@media(max-width:760px){.branch-cols.cols-3{grid-template-columns:1fr;}}
+.branch-col{
+  position:relative;border:1.5px solid var(--gray-300);border-radius:12px;padding:16px 16px 14px;background:#fff;
+  box-shadow:0 1px 3px rgba(59,42,30,0.05);overflow:hidden;
+}
+.branch-col::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--gray-300);
+}
+.branch-col.win{border-color:var(--wine);background:#FBEDEA;box-shadow:0 3px 10px rgba(140,51,39,0.12);}
+.branch-col.win::before{background:var(--wine);}
+.branch-col-title{
+  font-size:12.5px;font-weight:700;color:var(--navy);text-align:center;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+}
+.branch-col-title .branch-num{
+  display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;flex:0 0 19px;
+  border-radius:50%;background:var(--blue-light);color:var(--blue);font-size:10.5px;font-weight:800;
+}
+.branch-col.win .branch-col-title .branch-num{background:var(--wine);color:#fff;}
+.branch-col-title .crown{
+  font-size:10.5px;color:var(--wine);font-weight:800;background:#fff;border:1px solid var(--wine);
+  border-radius:20px;padding:2px 9px;
+}
+.branch-block{padding:9px 0;text-align:center;}
+.branch-block + .branch-block{border-top:1px dashed var(--gray-300);margin-top:9px;padding-top:11px;}
+.branch-block .bb-lbl{font-size:11px;color:var(--gray-600);font-weight:600;}
+.branch-block .bb-val{font-size:19px;font-weight:800;color:var(--navy);margin-top:4px;letter-spacing:-0.2px;}
+.branch-col.win .bb-val{color:var(--wine);}
+.branch-block .bb-desc{font-size:10.5px;color:var(--gray-600);margin-top:5px;line-height:1.5;}
+
+.acc-header{cursor:pointer;user-select:none;}
+.acc-header:hover{color:var(--blue);}
+.acc-arrow{margin-left:auto;font-size:11px;color:var(--blue);background:var(--blue-light);border-radius:20px;padding:2px 9px;font-weight:700;}
+.acc-body{display:none;}
+.acc-body.open{display:block;}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <button type="button" class="ppt-export-btn" id="pptExportBtn" onclick="exportPPT()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+      <span id="pptExportBtnLabel">PPT 내보내기</span>
+    </button>
+    <div class="eyebrow">Corporate Conversion Cost Simulator</div>
+    <h1>임대부동산 법인전환 비용 시뮬레이터</h1>
+    <p>부동산가액·자본금·지역 조건에 따른 취득세·등록면허세·법무사/세무사 비용 개산(槪算) 도구입니다. 부동산임대업은 법인전환 취득세 감면(지방세특례제한법 §57조의2) 적용 대상에서 <b>제외</b>되므로, 감면 없는 전액 세율을 기준으로 산출합니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>전체 전략 한눈에 보기</h2>
+    <p class="jc-sub">임대부동산을 증여하는 경로는 크게 두 갈래이며, 법인전환 경로는 5년 뒤 증여 방식이 다시 두 갈래로 나뉩니다 — 총 <b>3가지 전략</b>을 아래에서 나란히 비교합니다. 아래 카드들은 이 흐름을 한 단계씩 자세히 다룹니다.</p>
+
+    <div class="strategy-grid">
+      <div class="strategy-step strategy-start">개인 명의 유지</div>
+      <div class="strategy-step strategy-start">법인전환 플랜</div>
+      <div class="strategy-step strategy-start">법인전환 플랜</div>
+
+      <div class="strategy-arrow">↓</div>
+      <div class="strategy-arrow">↓</div>
+      <div class="strategy-arrow">↓</div>
+
+      <div class="strategy-spacer">(5년 경과 · 임대 유지)</div>
+      <div class="strategy-step strategy-mid">가수금 플랜 (5년)<div class="ss-sub">부동산비율 80% 미만 유지</div></div>
+      <div class="strategy-step strategy-mid">가수금 플랜 (5년)<div class="ss-sub">부동산비율 80% 미만 유지</div></div>
+
+      <div class="strategy-arrow">↓</div>
+      <div class="strategy-arrow">↓</div>
+      <div class="strategy-arrow">↓</div>
+
+      <div class="strategy-step strategy-end strategy-end-1">① 5년 후 직접 증여<div class="ss-sub">(일반증여)</div></div>
+      <div class="strategy-step strategy-end strategy-end-2">② 수증자에게 직접 증여</div>
+      <div class="strategy-step strategy-end strategy-end-3">③ 특정법인에 증여 + 가수금</div>
+
+      <div class="strategy-desc">부동산을 계속 개인 명의로 들고 있다가 5년 후 그대로 증여합니다.</div>
+      <div class="strategy-desc">단순하고 빠르지만, 수증자가 증여세 전액을 본인 자금으로 마련해야 합니다.</div>
+      <div class="strategy-desc">수증자 소유 특정법인에 증여하고, 법인세만큼 증여자가 무이자로 대여해줍니다. 법인세가 추가되지만 증여세 계산 기준이 줄어, 수증자의 현금 부담이 낮아질 수 있습니다.</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: INPUTS -->
+    <div>
+      <div class="card">
+        <h2>기본 정보 <span class="tag">INPUT</span></h2>
+
+        <div class="field">
+          <label>부동산 소재지</label>
+          <div class="seg" id="regionSeg">
+            <button class="active" data-val="metro" onclick="setSeg('regionSeg','metro')">수도권 과밀억제권역</button>
+            <button data-val="local" onclick="setSeg('regionSeg','local')">비과밀억제권역/지방</button>
+          </div>
+          <div class="hint">서울 전역, 인천 일부, 경기 의정부·구리·하남·고양·수원·성남 등 (수도권정비계획법 시행령 별표1)</div>
+        </div>
+
+        <div class="field">
+          <label>부동산 가액 (시가인정액/감정가액, 억원)</label>
+          <input type="number" id="propValue" value="" step="0.1" placeholder="예: 150 (150억원), 미입력 시 0" oninput="calc()">
+          <div class="hint">토지+건물 합계 취득세 과세표준. 시가인정액(감정가액 등) 기준.</div>
+        </div>
+
+        <div class="field">
+          <label>취득가액 (장부가·취득원가, 억원)</label>
+          <input type="number" id="acqCost" value="" step="0.1" placeholder="예: 10 (10억원), 미입력 시 0" oninput="calc()">
+          <div class="hint">필요경비(취득세 등) 별도 반영 안 함. 정확한 세액은 실지거래가액/환산가액 확인 필요.</div>
+        </div>
+
+        <div class="field">
+          <label>부채(임대보증금·담보대출 등, 억원)</label>
+          <input type="number" id="liabilities" value="" step="0.1" placeholder="예: 20 (20억원), 미입력 시 0" oninput="calc()">
+          <div class="hint">순자산가액 = 부동산가액 − 부채. 자본금이 이 금액으로 자동 설정되어 이월과세 자본금 요건을 항상 충족합니다.</div>
+        </div>
+
+        <div class="field">
+          <label>법인 자본금 (억원) <span style="color:var(--blue);font-weight:600;">자동계산</span></label>
+          <input type="text" id="capital" value="" readonly style="background:var(--gray-100);color:var(--gray-600);">
+          <div class="hint">자본금 = 부동산가액 − 부채. 등록면허세(법인설립등기) 과세표준으로 사용</div>
+        </div>
+
+        <div class="req-box" id="reqBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>증여자(부동산 소유자) 구성</h2>
+        <p class="hint" style="margin:-6px 0 14px;">부동산 지분이 여러 명에게 분산되어 있으면 인원수와 각자의 보유비율을 입력하세요. 아래 수증자별 관계 입력에서 <b>두 증여자가 같은 수증자 기준으로 봤을 때 둘 다 부모(성년/미성년자녀 관계)이거나 둘 다 조부모(성년/미성년손자녀 관계)이면, 그 수증자에 한해 자동으로 동일인 합산</b>되어 상증법 §47②에 따라 한 사람이 증여한 것으로 계산됩니다(증여재산공제도 합산 후 1회만 적용).</p>
+
+        <div class="field">
+          <label>증여자 수</label>
+          <input type="text" inputmode="numeric" id="donorCount" value="1" oninput="onInt3(this);renderDonorRows()">
+        </div>
+        <div class="sh-rows" id="donorRows"></div>
+        <div class="ratio-sum-row"><span>보유비율 합계 <span style="font-weight:500;">(마지막 칸은 자동 계산)</span></span><b id="donorRatioSum">100.0%</b></div>
+      </div>
+
+      <div class="card">
+        <h2>양도소득세 이월과세 검토 <span class="tag">조특법 §32</span></h2>
+
+        <div class="field">
+          <label>보유기간 (년)</label>
+          <input type="number" id="holdYears" value="40" step="1" oninput="calc()">
+          <div class="hint">장기보유특별공제 산정 기준 (3년 이상부터 연 2%, 최대 30%/15년)</div>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label>건물 매각 예정 시점 (전환 후 경과연수)</label>
+          <input type="number" id="saleYear" value="40" step="1" oninput="calc()">
+          <div class="hint">법인이 실제로 부동산을 처분해 이월과세액을 납부하는 시점(예상)</div>
+        </div>
+
+        <div class="field">
+          <label>물가상승률(할인율, %)</label>
+          <input type="number" id="inflationRate" value="4" step="0.1" oninput="calc()">
+          <div class="hint">이월과세 상당액(명목)을 매각 예정 시점까지 할인해 현재가치를 환산하는 데 사용</div>
+        </div>
+
+        <div class="field">
+          <label>개인 명의 부동산 연간 가치상승률 (%)</label>
+          <input type="number" id="personalPropGrowth" value="4" step="0.1" oninput="calc()">
+          <div class="hint">개인이 계속 보유할 경우의 부동산 시가를 매년 이 비율만큼 복리로 반영합니다(위 할인율과 별개로 설정 가능).</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>부대비용 가정치 <span class="tag">조정 가능</span></h2>
+        <div class="field">
+          <label>법무사·세무사 수수료 (통합) <span style="color:var(--blue);font-weight:600;">고정 3,000만원</span></label>
+          <input type="text" id="advisorFee" value="30,000,000원 (고정)" readonly style="background:var(--gray-100);color:var(--gray-600);">
+          <div class="hint">법인설립·부동산 이전등기 법무사 보수, 순자산가액 산정·이월과세 신청·법인설립 세무조정 등 세무사 보수를 통합해 3,000만원으로 일괄 가정한 금액입니다. <b>실제 물건 수, 지역, 자본금 규모, 자문 범위에 따라 비용이 달라지므로 실행 단계에서는 반드시 담당 법무사·세무사와 개별 협의가 필요</b>합니다.</div>
+        </div>
+        <div class="field">
+          <label>감정평가 수수료 <span style="color:var(--blue);font-weight:600;">자동계산</span></label>
+          <input type="text" id="appraisalFee" value="" readonly style="background:var(--gray-100);color:var(--gray-600);">
+          <div class="hint">한국감정평가사협회 수수료 요율표(기준 수수료)를 부동산가액에 적용해 자동 산출합니다. 상증세법 시행령 §49①에 따라 <b>기준시가 10억원 초과 부동산은 2개 이상 감정평가법인</b>의 평가액 평균이 필요해 수수료가 2배로 반영됩니다. 실제 감정평가법인·물건 특성(복수 필지, 특수 물건 등)에 따라 견적이 달라질 수 있습니다.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>부동산 비율·주식가치 추이 <span class="tag">상증법 §54</span></h2>
+        <p style="font-size:11.5px;color:var(--gray-600);margin:-6px 0 14px;line-height:1.5;">법인세는 과세표준 2억원 이하 10%, 2억원 초과 20%(지방소득세 10% 별도 가산, 실효 11%/22%)로 자동 적용됩니다. 이익은 전액 사내유보(무배당) 가정입니다.</p>
+
+        <div class="field">
+          <label>연간 임대료 수익률 (부동산가액 대비, %)</label>
+          <input type="number" id="rentYield" value="3" step="0.1" oninput="calc()">
+          <div class="hint">연 임대료 ÷ 부동산가액. 상가·오피스 통상 3~5% 수준</div>
+        </div>
+
+        <div class="field">
+          <label>경비율 (재산세·감가상각·이자 등, 임대료 대비 %)</label>
+          <input type="number" id="expenseRatio" value="30" step="1" oninput="calc()">
+        </div>
+
+        <div class="field">
+          <label>액면가액</label>
+          <input type="text" id="parValue" value="10,000원 (고정)" readonly style="background:var(--gray-100);color:var(--gray-600);">
+          <div class="hint">발행주식수 = 자본금 ÷ 10,000원으로 자동 계산됩니다</div>
+        </div>
+
+        <div class="field">
+          <label>법인 부동산 재평가 주기 (년)</label>
+          <input type="number" id="corpPropStepYears" value="5" step="1" min="0" oninput="calc()">
+          <div class="hint">전환 직후 바로 재감정평가를 하지는 않으므로, 매년이 아니라 이 주기(년)마다 한 번씩 아래 상승률을 반영합니다. 0으로 두면 부동산가액을 재평가 없이 그대로(변동 없음) 유지합니다.</div>
+        </div>
+        <div class="field">
+          <label>재평가 시 상승률 (%, 주기 도래 시 1회 반영)</label>
+          <input type="number" id="corpPropStepRate" value="10" step="1" oninput="calc()">
+          <div class="hint">예: 주기 5년·상승률 10%로 두면 5년차·10년차·15년차 시점마다 직전 감정가 대비 10%씩 계단식으로 오릅니다(매년 복리 상승이 아닙니다).</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>5년 후 증여세 비교 <span class="tag">상증법 §53·56·45의5</span></h2>
+        <p style="font-size:11.5px;color:var(--gray-600);margin:-6px 0 14px;line-height:1.5;">보유 목적 자산이라 매각(양도세)은 고려하지 않고, 5년 뒤 <b>①개인 명의로 부동산을 계속 보유했다면</b>, <b>②법인전환 후 부동산비율을 80% 미만으로 낮춘 주식을 직접 증여</b>, <b>③같은 주식을 특정법인에 증여+가수금</b> 세 경로를 비교합니다. 아래 수증자(지분율·관계) 입력은 ②③ 두 시나리오에 공통으로 적용됩니다. 위에서 증여자를 2명 이상으로 설정하면, 수증자별로 <b>증여자마다 별도의 관계</b>를 지정할 수 있어 증여자별로 공제·세율이 다르게 적용되고, 같은 수증자 기준 둘 다 부모(또는 둘 다 조부모)인 증여자 쌍은 §47②에 따라 자동으로 합산되어 계산됩니다. 개인부동산 가치상승률은 위 "개인 명의 부동산 연간 가치상승률" 입력값을, 법인부동산은 아래 "법인 부동산 재평가 주기·상승률" 입력값을 각각 사용합니다.</p>
+
+        <div class="field">
+          <label>증여 비율 (%)</label>
+          <input type="number" id="giftRatio" value="100" step="1" min="1" max="100" oninput="calc()">
+          <div class="hint">전체 자산가치(부동산+누적임대료 또는 법인주식) 중 실제로 증여할 비율. 기본값 100%</div>
+        </div>
+
+        <div class="field">
+          <label>수증자 수 <span style="font-weight:500;color:var(--gray-600);">(② 직접증여 수증자 = ③ 특정법인 주주 수)</span></label>
+          <div class="sh-count-row">
+            <input type="text" inputmode="numeric" id="shCount" value="2" oninput="onInt3(this);renderShRows()">
+            <div class="hint" style="margin:0;">숫자를 바꾸면 아래 입력칸이 자동 생성됩니다. 지분율·관계는 ②③ 시나리오 모두에 공통 적용됩니다.</div>
+          </div>
+        </div>
+        <div class="sh-rows" id="shRows"></div>
+        <div class="ratio-sum-row"><span>지분율 합계 <span style="font-weight:500;">(마지막 칸은 자동 계산)</span></span><b id="shRatioSum">100.0%</b></div>
+
+        <div class="field" style="margin-top:16px;">
+          <label>법인 유형 <span style="font-weight:500;color:var(--gray-600);">(③ 특정법인 증여+가수금 플랜)</span></label>
+          <div class="seg" id="corp3TypeSeg">
+            <button class="active" data-val="small" onclick="setCorp3Type('small')">소규모 성실신고대상법인</button>
+            <button data-val="normal" onclick="setCorp3Type('normal')">일반법인</button>
+          </div>
+          <div class="hint">소규모 성실신고대상법인은 2억 이하 저율구간이 배제되어 200억까지 일괄 20%(지방세포함 22%)입니다. 일반법인은 2억 이하 10%(11%), 2억~200억 20%(22%)입니다.</div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>가수금 적정이자율 기준 <span style="font-weight:500;color:var(--gray-600);">(③ 특정법인 증여+가수금 플랜)</span></label>
+          <div class="seg" id="corp3RateSeg">
+            <button class="active" data-val="jwd" onclick="setCorp3Rate('jwd')">당좌대출이자율(4.6%)</button>
+            <button data-val="weighted" onclick="setCorp3Rate('weighted')">가중평균차입이자율</button>
+          </div>
+          <input type="text" inputmode="decimal" id="corp3WeightedRate" value="3.5" oninput="onNumPct3(this);calc()" style="display:none;margin-top:8px;">
+          <div class="hint">법인세 상당액만큼 증여자가 특정법인에 무이자로 대여(가수금)한다고 가정합니다. 이 대여의 이자상당액도 주식 증여와 같은 "1호(무상제공)"로 분류되어 합산됩니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div>
+      <div class="flow-summary">
+        <div class="fs-eyebrow">한눈에 보기</div>
+        <h2>5년 후, 개인 승계 vs 법인 승계 — 총비용은?</h2>
+        <p class="fs-sub">부동산 자산가치를 기준으로 ①개인 명의 유지, ②법인전환 후 주식 직접증여, ③법인전환 후 특정법인 증여+가수금, 세 경로로 나뉘었을 때의 총비용과 수증자가 실제로 마련해야 하는 자금을 함께 비교합니다.</p>
+
+        <div class="branch-root" id="flowRootBox"></div>
+
+        <div class="stackbar-legend">
+          <span><span class="dot tax"></span>증여자(전환비용+법인세) 부담</span>
+          <span><span class="dot remain"></span>수증자 부담(자금출처 필요액)</span>
+        </div>
+        <div id="flowBars"></div>
+
+        <div class="flow-conclusion" id="flowConclusion" style="margin-top:14px;"></div>
+        <div class="flow-conclusion" id="flowChildConclusion" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="result-hero">
+        <div>
+          <div class="lbl">총 예상 전환 비용</div>
+          <div class="big" id="totalOut">0원</div>
+        </div>
+        <div id="regimeBadge" class="badge warn">중과세율 적용 지역</div>
+      </div>
+
+      <div class="card">
+        <h2 class="acc-header" onclick="toggleAcc('costDetailBody')">비용 상세 내역<span class="acc-arrow" id="costDetailBody-arrow">▶ 펼치기</span></h2>
+        <div class="acc-body" id="costDetailBody">
+        <table class="table">
+          <thead>
+            <tr><th>항목</th><th style="text-align:right">세율/기준</th><th style="text-align:right">금액</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+
+        <div class="note-box" id="noteBox"></div>
+        <div class="warn-box">
+          <b>부동산임대업 유의사항</b> — 지방세특례제한법 §57조의2에 따른 법인전환 취득세 감면은 <b>부동산 임대업 및 공급업을 명시적으로 제외</b>합니다. 따라서 위 시뮬레이션은 감면 없이 전액 세율(표준 또는 중과)로 계산되었습니다. 양도소득세 이월과세(조특법 §32)는 별도 요건(사업용 고정자산, 소비성서비스업 제외 등)이므로 취득세 감면 여부와 무관하게 검토가 필요합니다.
+        </div>
+
+        </div>
+      </div>
+
+      <div class="result-hero">
+        <div>
+          <div class="lbl">양도소득세 이월과세 상당액</div>
+          <div class="big" id="cgTotalOut">0원</div>
+          <div style="font-size:12.5px;color:#D9C9A8;margin-top:6px;" id="cgPvLine"></div>
+        </div>
+        <div id="deferralBadge" class="badge ok">전환 시 이연(법인세 후납)</div>
+      </div>
+
+      <div class="card">
+        <h2 class="acc-header" onclick="toggleAcc('cgDetailBody')">양도소득세 이월과세 상세 <span class="tag">조특법 §32</span><span class="acc-arrow" id="cgDetailBody-arrow">▶ 펼치기</span></h2>
+        <div class="acc-body" id="cgDetailBody">
+        <table class="table">
+          <thead>
+            <tr><th>항목</th><th style="text-align:right">세율/공제</th><th style="text-align:right">금액</th></tr>
+          </thead>
+          <tbody id="cgTbody"></tbody>
+        </table>
+        <div class="note-box" id="cgNoteBox"></div>
+
+        <div class="warn-box">
+          <b>5년 이내 처분 시 추징</b> — 이월과세를 적용받은 부동산을 <b>법인 설립등기일로부터 5년 이내</b>에 법인이 처분(전부 또는 사실상 전부)하는 경우, 이월과세액(법인이 이미 납부한 세액 제외분)을 사유발생일이 속하는 달의 말일부터 <b>2개월 이내에 양도소득세로 납부</b>해야 합니다(조특법 §32⑤). 부동산임대업은 지특법 §57조의2 취득세 감면과 달리 이월과세 적용대상 업종에서 배제되지 않으나, 소비성서비스업 경영 법인·주택(또는 주택 취득권리)에 대한 현물출자는 적용 제외됩니다.
+        </div>
+        </div>
+      </div>
+
+      <div class="result-hero">
+        <div>
+          <div class="lbl">80% 미만 조정 후 주식가치 총액</div>
+          <div class="big" id="forcedTotalOut">0원</div>
+          <div style="font-size:12.5px;color:#D9C9A8;margin-top:6px;" id="forcedTotalSubline">순손익2:순자산3 가중평균 (하한 순자산가치 80%)</div>
+        </div>
+        <div>
+          <div class="lbl">80% 미만 확보를 위한 가수금(대출) 필요액</div>
+          <div class="big" id="gasugeumHeroOut" style="font-size:26px;">0원</div>
+          <div style="font-size:11.5px;color:#D9C9A8;margin-top:6px;" id="gasugeumHeroSubline">5년차 기준, 대표이사 가수금·금융권 대출 등으로 조달 가정</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="acc-header" onclick="toggleAcc('trajCardBody')">부동산 비율·주식가치 추이 시뮬레이션 <span class="tag">상증법 §54</span><span class="acc-arrow" id="trajCardBody-arrow">▶ 펼치기</span></h2>
+        <div class="acc-body" id="trajCardBody">
+        <p style="font-size:12px;color:var(--gray-600);margin:0 0 12px;line-height:1.6;">
+          전환 시점 부동산비율 100%에서 출발, 매년 세후이익이 사내유보되며 총자산이 늘어나 부동산비율이 점차 낮아지는 것으로 가정합니다.
+          부동산 등 보유비율 <b>80% 이상</b>이면 순자산가치로만 평가하고, <b>50~80%</b>는 순손익가치:순자산가치=2:3, <b>50% 미만</b>은 3:2로 가중평균합니다(순자산가치의 80% 하한 적용).
+          부동산비율이 <b>80% 미만으로 떨어지는 시점</b>까지 표시하며, 6년차부터 그 직전 연차까지는 접어두었습니다.
+        </p>
+        <table class="table">
+          <thead>
+            <tr><th>경과연수</th><th style="text-align:right">부동산비율</th><th style="text-align:right">순자산가치/주</th><th style="text-align:right">순손익가치/주</th><th style="text-align:right">평가방식</th><th style="text-align:right">1주당 평가액</th></tr>
+          </thead>
+          <tbody id="trajBody"></tbody>
+        </table>
+        <div style="font-size:11px;color:var(--gray-600);margin-top:6px;" id="trajCapNote"></div>
+
+        <div class="section-label">5년차 검토 — 추세 유지 vs 80% 미만 조정 비교</div>
+        <div class="ratio-flow-box" id="ratioFlowBox"></div>
+
+        <div class="note-box" style="margin-top:14px;">
+          <b>참고</b> — 부동산 등 보유비율이 80% 이상인 구간에서 순자산가치로만 평가되면 임대업 특성상(순손익가치 대비 순자산가치가 높은 경우가 많음) 주식가치가 상대적으로 높게 산정될 수 있습니다. 가수금(대표이사 차입 등)은 자산(현금)과 부채가 동시에 증가하므로 순자산가치(자기자본)에는 영향을 주지 않고 부동산비율(분모인 총자산)만 낮추는 효과가 있습니다. 법인 설립 5년 경과 후에는 양도소득세 이월과세 상당액이 법인의 실질적인 부채로 계상되어 순자산가치를 낮추는 효과가 있다고 가정했습니다(위 5년차부터 반영). 법인 명의 부동산은 매년이 아니라 위에서 지정한 재평가 주기가 도래하는 시점에만 계단식으로 가치가 오른다고 가정했고, 그 증가분은 순자산가치(자기자본)에도 함께 반영했습니다. 다만 유이자 차입일 경우 이자비용만큼 순손익가치가 낮아질 수 있으며, 사업개시 후 3년 미만 법인 특례·순수보유목적 자산 판정 등은 개별 사실관계에 따라 결과가 달라질 수 있습니다.
+        </div>
+        </div>
+      </div>
+
+      <div class="result-hero" id="corp3HeroBox">
+        <div>
+          <div class="lbl">③ 특정법인 증여+가수금 — 총세금(전환비용+법인세+증여세)</div>
+          <div class="big" id="corp3HeroTotal">0원</div>
+          <div style="font-size:12px;color:#D9C9A8;margin-top:6px;" id="corp3HeroTotalDesc"></div>
+        </div>
+        <div>
+          <div class="lbl">수증자 실부담 (증여세만)</div>
+          <div class="big" id="corp3HeroChild" style="font-size:26px;">0원</div>
+          <div style="font-size:11.5px;color:#D9C9A8;margin-top:6px;max-width:280px;line-height:1.5;">전환비용·법인세는 증여자 부담·무상대여로 충당 → 수증자는 증여세만 준비하면 됨</div>
+        </div>
+        <div class="badge ok" id="corp3HeroBadge">★ 유리</div>
+      </div>
+
+      <div class="card">
+        <h2 class="acc-header" onclick="toggleAcc('giftCompareBody')">5년 후 증여세 비교 <span class="tag">상증법 §53·56·45의5</span><span class="acc-arrow" id="giftCompareBody-arrow">▶ 펼치기</span></h2>
+        <div class="acc-body" id="giftCompareBody">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>구분</th><th style="text-align:right">① 개인부동산 계속 보유</th><th style="text-align:right">② 법인주식 직접증여</th><th style="text-align:right">③ 특정법인 증여+가수금</th></tr>
+            </thead>
+            <tbody id="giftTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="section-label" style="margin-top:16px;">총세금 및 수증자 실부담 비교 (자금출처 관점)</div>
+        <div class="branch-cols cols-3" id="giftFlowBox"></div>
+
+        <div class="note-box" id="giftNoteBox" style="margin-top:14px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="acc-header" onclick="toggleAcc('corp3ResultBody')">③ 법인 증여 + 가수금 플랜 결과<span class="acc-arrow" id="corp3ResultBody-arrow">▶ 펼치기</span></h2>
+        <div class="acc-body" id="corp3ResultBody">
+        <div class="note-box" id="corp3Summary" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+        </div>
+        <div style="text-align:right;margin-top:-8px;margin-bottom:12px;">
+          <button type="button" class="detail-toggle" id="corp3MainDetailBtn" onclick="toggleCorp3MainDetail()">▶ 법인세·가수금 계산식 보기</button>
+        </div>
+        <div id="corp3MainDetailRow" style="display:none;margin-bottom:14px;"></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>주주</th><th>관계</th><th>지분율</th><th>배분이익(1호 합산)</th><th>과세대상</th><th>증여세</th></tr>
+            </thead>
+            <tbody id="corp3Tbody"></tbody>
+          </table>
+        </div>
+        <div class="note-box" id="corp3Note"></div>
+        <div class="hero2" style="margin-top:14px;margin-bottom:0;">
+          <div>
+            <div class="lbl">수증자가 실제로 마련해야 하는 자금 (③ 시나리오)</div>
+            <div class="big" id="corp3ChildBurden">0원</div>
+          </div>
+          <div class="badge ok" id="corp3CompareBadge">-</div>
+        </div>
+        <div class="note-box" id="corp3CompareNote"></div>
+        <div class="warn-box">
+          <b>유의사항</b> — 대여원금(가수금)은 특정법인의 부채로 남아 나중에 상환하거나 채무면제(추가 증여의제 이익 발생 가능) 등으로 정리해야 합니다. 같은 해에 주식 증여와 무상대여를 동시에 실행하면 국세청이 하나의 계획된 거래로 재구성(실질과세)할 위험이 있으므로 시기를 분산하는 것이 안전합니다. 여러 주주로 지분을 쪼개 1억원 문턱을 회피하는 설계는 국세기본법상 실질과세 원칙의 검토 대상이 될 수 있습니다.
+        </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>법인전환이 개인 대비 증여세 측면에서 유리해지는 조건</h2>
+        <p style="font-size:12px;color:var(--gray-600);margin:0 0 4px;line-height:1.6;">
+          위 시뮬레이션 구조상, 아래 조건이 겹칠수록 개인 명의 유지 대비 <b>법인전환 후 주식 증여</b>의 총부담이 상대적으로 낮아지는 경향이 있습니다.
+        </p>
+        <ul class="cond-list">
+          <li class="cond-item">
+            <div class="cond-num">1</div>
+            <div class="cond-body">
+              <div class="cond-title">임대료 수익률이 높을수록</div>
+              <div class="cond-desc">개인이 임대소득을 직접 받으면 종합소득세 누진세율(최고 45%+지방소득세)이 적용되지만, 법인은 10~20%(+지방소득세) 저율 과세 후 유보할 수 있어 세율 격차만큼 법인유보의 이점이 커집니다. 이익 누적 속도도 빨라져 가수금 없이 부동산비율이 80% 미만에 도달하는 시점이 앞당겨집니다.</div>
+            </div>
+          </li>
+          <li class="cond-item">
+            <div class="cond-num">2</div>
+            <div class="cond-body">
+              <div class="cond-title">보유기간이 길고(취득가액 대비 현재가치 상승폭이 클수록)</div>
+              <div class="cond-desc">양도차익이 커질수록 이월과세 상당액이 커지고, 이는 법인 설립 5년 경과 후 그대로 법인의 부채로 계상되어 순자산가치(주식가치)를 더 크게 낮춰줍니다. 장기보유특별공제(최대 30%)로 일부 상쇄되지만, 상승폭 자체가 워낙 크면 절대 세액은 여전히 커서 부채 효과가 더 뚜렷합니다.</div>
+            </div>
+          </li>
+          <li class="cond-item">
+            <div class="cond-num">3</div>
+            <div class="cond-body">
+              <div class="cond-title">건물 매각(실제 처분) 시점이 멀수록</div>
+              <div class="cond-desc">이월과세액의 명목 금액 자체는 매각 시점과 무관하지만, 실제 납부가 먼 미래일수록 물가상승률로 할인한 현재가치는 작아집니다. 법인이 부담하는 세금의 실질적 크기가 줄어드는 시간가치 효과입니다.</div>
+            </div>
+          </li>
+          <li class="cond-item">
+            <div class="cond-num">4</div>
+            <div class="cond-body">
+              <div class="cond-title">개인부동산 가치상승률이 높을수록</div>
+              <div class="cond-desc">개인 명의 부동산은 5년 후 시가가 이 상승률만큼 그대로 증여재산가액에 반영되어 증여세가 커지지만, 법인주식은 순자산가치·순손익가치 가중평균으로 평가되고 부동산 재평가도 지정한 주기(예: 5년마다)에만 계단식으로 반영되므로 자산가격 상승이 곧바로 1:1로 반영되지 않아 상대적으로 완만하게 오릅니다.</div>
+            </div>
+          </li>
+          <li class="cond-item">
+            <div class="cond-num">5</div>
+            <div class="cond-body">
+              <div class="cond-title">부동산비율을 80% 미만으로 낮출 자금 여력(가수금)이 충분할수록</div>
+              <div class="cond-desc">순자산가치 100%로만 평가되는 구간을 벗어나 순손익가치가 섞인 가중평균 평가(2:3)로 전환되면, 임대업 특성상 순손익가치가 순자산가치보다 낮은 경우가 많아 전체 평가액이 낮아집니다.</div>
+            </div>
+          </li>
+          <li class="cond-item">
+            <div class="cond-num">6</div>
+            <div class="cond-body">
+              <div class="cond-title">수증자 수가 많을수록</div>
+              <div class="cond-desc">증여재산을 분할해 각자 낮은 누진구간과 관계별 공제(성년자녀 5천만원 등)를 받을 수 있어 두 시나리오 모두 증여세가 줄어듭니다. 시나리오 간 우열을 바꾸는 요인은 아니지만, 고액 자산일수록 분산 효과의 절대금액이 커집니다.</div>
+            </div>
+          </li>
+        </ul>
+        <div class="cond-warn">
+          <b>반대로 유의할 점</b> — 부동산비율이 계속 80% 이상으로 유지되면(임대수익률이 낮고 부채·가수금 여력도 부족한 경우) 법인주식도 순자산가치 100%로만 평가되어 법인전환의 이점이 사라지거나, 등록세·취득세·법무사·감정평가 등 전환비용만 부담하고 개인 명의 유지 대비 오히려 불리해질 수 있습니다. 위 조건들은 방향성 참고용이며, 실제 실행 여부는 개별 자산·가족 상황을 반영해 세무 전문가와 정밀 검토가 필요합니다.
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <p style="margin:0 0 10px;">※ 본 시뮬레이터는 2026년 개정 지방세법·지방세특례제한법을 기준으로 한 <b>개산(概算) 참고용</b>입니다.</p>
+        <p style="margin:0;">※ 이월과세 관련 위 계산은 조특법 §32의 일반 세율표(2026년 기준)를 단순 적용한 것으로, 실지거래가액 확인 불가 시 환산가액 적용, 필요경비 개별 산정, 자본금(순자산가액) 요건, 3개월 이내 포괄 사업양수도 여부 등은 사안별 정밀 검토가 필요합니다.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let region = 'metro';
+function setSeg(groupId, val){
+  const group = document.getElementById(groupId);
+  [...group.children].forEach(b=>b.classList.toggle('active', b.dataset.val===val));
+  if(groupId==='regionSeg') region = val;
+  calc();
+}
+
+function toggleAcc(id){
+  const body = document.getElementById(id);
+  const arrow = document.getElementById(id+'-arrow');
+  const willOpen = !body.classList.contains('open');
+  body.classList.toggle('open', willOpen);
+  if(arrow) arrow.textContent = willOpen ? '▼ 접기' : '▶ 펼치기';
+}
+
+function won(n){
+  return Math.round(n).toLocaleString('ko-KR') + '원';
+}
+function eok(n){ // n in 원 -> 억 표기
+  return (n/1e8).toFixed(2) + '억원';
+}
+
+// 양도소득세 누진세율표 (2026년 기준, 일반세율 / 원 단위)
+const cgBrackets = [
+  {limit:14000000,     rate:0.06, deduct:0},
+  {limit:50000000,     rate:0.15, deduct:1260000},
+  {limit:88000000,     rate:0.24, deduct:5760000},
+  {limit:150000000,    rate:0.35, deduct:15440000},
+  {limit:300000000,    rate:0.38, deduct:19940000},
+  {limit:500000000,    rate:0.40, deduct:25940000},
+  {limit:1000000000,   rate:0.42, deduct:35940000},
+  {limit:Infinity,     rate:0.45, deduct:65940000}
+];
+function cgTaxCalc(base){ // 과세표준(원) -> {rate, deduct, tax}
+  if(base<=0) return {rate:0, deduct:0, tax:0};
+  for(const b of cgBrackets){
+    if(base<=b.limit){
+      return {rate:b.rate*100, deduct:b.deduct, tax:Math.max(0, base*b.rate - b.deduct)};
+    }
+  }
+}
+
+// 증여세 누진세율표 (상증법 §56, 원 단위)
+const giftBrackets = [
+  {limit:100000000,    rate:0.10, deduct:0},
+  {limit:500000000,    rate:0.20, deduct:10000000},
+  {limit:1000000000,   rate:0.30, deduct:60000000},
+  {limit:3000000000,   rate:0.40, deduct:160000000},
+  {limit:Infinity,     rate:0.50, deduct:460000000}
+];
+function giftTaxCalc(base){ // 과세표준(원, 수증자 공제 차감 후) -> {rate, deduct, tax}
+  if(base<=0) return {rate:0, deduct:0, tax:0};
+  for(const b of giftBrackets){
+    if(base<=b.limit){
+      return {rate:b.rate*100, deduct:b.deduct, tax:Math.max(0, base*b.rate - b.deduct)};
+    }
+  }
+}
+
+// ================= ③ 법인 증여 + 가수금 플랜 (특정법인 활용, 상증법 §45의5) =================
+function onInt3(el){
+  let v = el.value.replace(/[^0-9]/g,'');
+  if(v!==''){ v = String(Math.min(20, parseInt(v,10))); }
+  el.value = v;
+}
+function onNumMoney3(el){
+  let raw = el.value.replace(/[^0-9]/g,'');
+  if(raw===''){ el.value=''; return; }
+  raw = raw.replace(/^0+(?=\d)/,'');
+  el.value = parseInt(raw,10).toLocaleString('ko-KR');
+}
+function onNumPct3(el){
+  el.value = el.value.replace(/[^0-9.]/g,'');
+}
+function parseMoney3(id){
+  const v = document.getElementById(id).value.replace(/,/g,'');
+  return parseFloat(v)||0;
+}
+
+const REL_LABELS = {
+  spouse:'배우자', adultChild:'성년자녀', minorChild:'미성년자녀',
+  adultGrandchild:'성년손자녀', minorGrandchild:'미성년손자녀',
+  otherRelative:'기타친족', other:'기타'
+};
+const REL_DEDUCTION = {
+  spouse:600000000, adultChild:50000000, minorChild:20000000,
+  adultGrandchild:50000000, minorGrandchild:20000000,
+  otherRelative:10000000, other:0
+};
+function isSkipGen(rel){ return rel==='adultGrandchild' || rel==='minorGrandchild'; }
+function isMinor(rel){ return rel==='minorChild' || rel==='minorGrandchild'; }
+function taxWithSkipGen(base, rel){
+  const r = giftTaxCalc(base);
+  let tax = r.tax;
+  if(isSkipGen(rel)){
+    const mult = (isMinor(rel) && base > 2000000000) ? 1.4 : 1.3;
+    tax = tax * mult;
+  }
+  return tax;
+}
+
+// 법인세 브래킷 (일반법인/소규모 성실신고대상법인), 지방소득세 10% 근사 포함
+// 2026.1.1 이후 개시 사업연도부터 전 구간 세율 1%p 인상 (법인세법 §55①, 2025.12.2 국회 통과)
+function corp3Brackets(type){
+  return (type==='small')
+    ? [ {limit:20000000000, rate:0.20, label:'~200억원'}, {limit:300000000000, rate:0.22, label:'200억~3,000억원'}, {limit:Infinity, rate:0.25, label:'3,000억원 초과'} ]
+    : [ {limit:200000000, rate:0.10, label:'~2억원'}, {limit:20000000000, rate:0.20, label:'2억~200억원'}, {limit:300000000000, rate:0.22, label:'200억~3,000억원'}, {limit:Infinity, rate:0.25, label:'3,000억원 초과'} ];
+}
+function corp3TaxSteps(income, type){
+  const brackets = corp3Brackets(type);
+  let steps = [], prev = 0, subtotal = 0;
+  if(income > 0){
+    for(const b of brackets){
+      if(income > prev){
+        const inBracket = Math.min(income, b.limit) - prev;
+        const t = inBracket * b.rate;
+        steps.push({ range:b.label, amount:inBracket, rate:b.rate, tax:t });
+        subtotal += t;
+        prev = b.limit;
+      } else break;
+    }
+  }
+  return { steps, subtotal, withLocal: subtotal * 1.1 };
+}
+
+// 수증자(지분율·관계) 목록 — ②법인주식 직접증여, ③특정법인 증여+가수금 공통으로 사용
+let shareholders = [{ ratio:50, rels:['adultChild'] }, { ratio:50, rels:['adultChild'] }];
+let corp3Type = 'small';
+let corp3RateMode = 'jwd';
+
+function corp3RelOptions(current){
+  return Object.keys(REL_LABELS).map(function(v){
+    return '<option value="'+v+'" '+(v===current?'selected':'')+'>'+REL_LABELS[v]+'</option>';
+  }).join('');
+}
+function recalcLastRatio(){
+  // 마지막 칸의 지분율 = 100 - 그 앞의 모든 지분율 합계 (자동계산, 100% 맞추기 편의용)
+  const n = shareholders.length;
+  if(n<2) return;
+  const sumOthers = shareholders.slice(0,-1).reduce(function(a,s){return a+(s.ratio||0);},0);
+  shareholders[n-1].ratio = Math.max(0, Math.round((100-sumOthers)*100)/100);
+}
+function ensureShRelsLength(s, n){
+  if(!Array.isArray(s.rels)) s.rels = [];
+  while(s.rels.length < n) s.rels.push(s.rels.length>0 ? s.rels[s.rels.length-1] : 'adultChild');
+  s.rels.length = Math.max(1, n);
+}
+function renderShRows(){
+  let n = parseInt(document.getElementById('shCount').value);
+  if(isNaN(n) || n < 0) n = 0;
+  while(shareholders.length < n) shareholders.push({ratio:0, rels:['adultChild']});
+  shareholders.length = n;
+  if(n===1){ shareholders[0].ratio = 100; } else if(n>1){ recalcLastRatio(); }
+  if(n===0){
+    document.getElementById('shRows').innerHTML = '<div class="hint" style="margin:2px 0;">수증자가 없습니다. 위 인원수를 입력하면 지분율·관계 입력칸이 나타납니다. (0명일 때 ②③ 관련 증여세는 모두 0원으로 계산됩니다)</div>';
+    updateShRatioSum();
+    calc();
+    return;
+  }
+  const donorN = donors.length;
+  shareholders.forEach(function(s){ ensureShRelsLength(s, donorN); });
+
+  const headerCells = shareholders.map(function(s,j){ return '<th>수증자'+(j+1)+'</th>'; }).join('');
+  const ratioCells = shareholders.map(function(s,j){
+    const isLast = (j===n-1 && n>1);
+    return '<td><input type="text" inputmode="decimal" class="sh-ratio matrix-input" data-idx="'+j+'" value="'+s.ratio+'" '+(isLast?'readonly style="background:var(--gray-100);color:var(--gray-600);"':'')+' oninput="onNumPct3(this);updateShRow('+j+')"></td>';
+  }).join('');
+
+  let donorRowsHtml = '';
+  for(let d=0; d<donorN; d++){
+    const cells = shareholders.map(function(s,j){
+      return '<td class="matrix-rel-cell"><select class="sh-rel matrix-input" onchange="updateShRelGroup('+j+','+d+',this)">'+corp3RelOptions(s.rels[d])+'</select></td>';
+    }).join('');
+    donorRowsHtml += '<tr><td class="matrix-row-label">증여자'+(d+1)+'과의 관계</td>'+cells+'</tr>';
+  }
+
+  document.getElementById('shRows').innerHTML =
+    '<div class="matrix-table-wrap"><table class="matrix-table">' +
+      '<thead><tr><th></th>'+headerCells+'</tr></thead>' +
+      '<tbody>' +
+        '<tr><td class="matrix-row-label">지분율(%)</td>'+ratioCells+'</tr>' +
+        donorRowsHtml +
+      '</tbody>' +
+    '</table></div>';
+  updateShRatioSum();
+  calc();
+}
+function updateShRow(j){
+  const n = shareholders.length;
+  const isLast = (j===n-1 && n>1);
+  if(!isLast){
+    const input = document.querySelector('#shRows .sh-ratio[data-idx="'+j+'"]');
+    shareholders[j].ratio = parseFloat(input.value)||0;
+    recalcLastRatio();
+    const lastInput = document.querySelector('#shRows .sh-ratio[data-idx="'+(n-1)+'"]');
+    if(lastInput) lastInput.value = shareholders[n-1].ratio;
+  }
+  updateShRatioSum();
+  calc();
+}
+function updateShRelGroup(j, d, el){
+  if(!Array.isArray(shareholders[j].rels)) shareholders[j].rels = [];
+  shareholders[j].rels[d] = el.value;
+  calc();
+}
+function updateShRatioSum(){
+  const sum = shareholders.reduce(function(a,s){return a+(s.ratio||0);},0);
+  const el = document.getElementById('shRatioSum');
+  el.textContent = sum.toFixed(1)+'%';
+  el.style.color = Math.abs(sum-100)<0.01 ? 'var(--green)' : 'var(--wine)';
+}
+
+// 증여자(부동산 소유자) 목록 — 보유비율. 동일인 합산 여부는 수증자별 관계 매트릭스에서 자동 판정합니다.
+let donors = [{ ratio:100 }];
+
+function recalcLastDonorRatio(){
+  const n = donors.length;
+  if(n<2) return;
+  const sumOthers = donors.slice(0,-1).reduce(function(a,d){return a+(d.ratio||0);},0);
+  donors[n-1].ratio = Math.max(0, Math.round((100-sumOthers)*100)/100);
+}
+function renderDonorRows(){
+  let n = parseInt(document.getElementById('donorCount').value);
+  if(isNaN(n) || n<1) n = 1;
+  while(donors.length < n) donors.push({ratio:0});
+  donors.length = n;
+  if(n===1){ donors[0].ratio = 100; } else { recalcLastDonorRatio(); }
+  const html = donors.map(function(d,i){
+    const isLast = (i===n-1 && n>1);
+    return (
+      '<div class="sh-row" data-idx="'+i+'">' +
+        '<div class="sh-row-num">'+(i+1)+'</div>' +
+        '<div class="sh-row-fields">' +
+          '<input type="text" inputmode="decimal" class="sh-ratio" value="'+d.ratio+'" '+(isLast?'readonly style="background:var(--gray-100);color:var(--gray-600);"':'')+' placeholder="보유비율 %" oninput="onNumPct3(this);updateDonorRatio('+i+')">' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+  document.getElementById('donorRows').innerHTML = html;
+  updateDonorRatioSum();
+  renderShRows(); // 증여자 수가 바뀌면 수증자별 관계 입력칸 개수도 다시 그려야 함
+}
+function updateDonorRatio(i){
+  const n = donors.length;
+  const isLast = (i===n-1 && n>1);
+  const row = document.querySelector('#donorRows .sh-row[data-idx="'+i+'"]');
+  if(!isLast){
+    donors[i].ratio = parseFloat(row.querySelector('.sh-ratio').value)||0;
+    recalcLastDonorRatio();
+    const lastInput = document.querySelector('#donorRows .sh-row[data-idx="'+(n-1)+'"] .sh-ratio');
+    if(lastInput) lastInput.value = donors[n-1].ratio;
+  }
+  updateDonorRatioSum();
+  calc();
+}
+function updateDonorRatioSum(){
+  const sum = donors.reduce(function(a,d){return a+(d.ratio||0);},0);
+  const el = document.getElementById('donorRatioSum');
+  el.textContent = sum.toFixed(1)+'%';
+  el.style.color = Math.abs(sum-100)<0.01 ? 'var(--green)' : 'var(--wine)';
+}
+// 두 증여자가 "이 수증자" 기준으로 봤을 때 둘 다 직계존속(부모)이거나 둘 다 직계존속(조부모)인지 판정
+// (상증법 §47② 동일인 합산과세 — 부모/조부모가 함께 같은 자녀·손자녀에게 줄 때만 자동 합산됩니다)
+function isSameDonorPairForRecipient(relA, relB){
+  const bothParent = (relA==='adultChild'||relA==='minorChild') && (relB==='adultChild'||relB==='minorChild');
+  const bothGrandparent = (relA==='adultGrandchild'||relA==='minorGrandchild') && (relB==='adultGrandchild'||relB==='minorGrandchild');
+  return bothParent || bothGrandparent;
+}
+// 이 수증자(s) 기준으로 증여자들을 동일인 여부에 따라 그룹화합니다(수증자마다 결과가 다를 수 있음).
+function computeDonorGroupsForRecipient(s){
+  const n = donors.length;
+  ensureShRelsLength(s, n);
+  const used = {};
+  const groups = [];
+  for(let i=0;i<n;i++){
+    if(used[i]) continue;
+    const relI = s.rels[i] || 'adultChild';
+    let mergeWith = -1;
+    for(let k=i+1;k<n;k++){
+      if(used[k]) continue;
+      const relK = s.rels[k] || 'adultChild';
+      if(isSameDonorPairForRecipient(relI, relK)){ mergeWith = k; break; }
+    }
+    if(mergeWith>=0){
+      groups.push({ ratio: (donors[i].ratio||0)+(donors[mergeWith].ratio||0), rel: relI, label: '증여자'+(i+1)+'·'+(mergeWith+1)+'(동일인)' });
+      used[i]=true; used[mergeWith]=true;
+    } else {
+      groups.push({ ratio: donors[i].ratio||0, rel: relI, label: donors.length>1?('증여자'+(i+1)):'증여자' });
+      used[i]=true;
+    }
+  }
+  return groups;
+}
+function setCorp3Type(val){
+  corp3Type = val;
+  const group = document.getElementById('corp3TypeSeg');
+  [...group.children].forEach(function(b){ b.classList.toggle('active', b.dataset.val===val); });
+  calc();
+}
+function setCorp3Rate(val){
+  corp3RateMode = val;
+  const group = document.getElementById('corp3RateSeg');
+  [...group.children].forEach(function(b){ b.classList.toggle('active', b.dataset.val===val); });
+  document.getElementById('corp3WeightedRate').style.display = (val==='weighted') ? '' : 'none';
+  calc();
+}
+
+function corp3CalcLine(label, value, opts){
+  opts = opts || {};
+  return '<div class="calc-line'+(opts.final?' final':'')+'"><span>'+label+'</span><span>'+value+'</span></div>';
+}
+function toggleCorp3Detail(idx){
+  const row = document.getElementById('corp3-detail-row-'+idx);
+  const btn = document.getElementById('corp3-detail-btn-'+idx);
+  const showing = row.style.display !== 'none';
+  row.style.display = showing ? 'none' : '';
+  btn.textContent = showing ? '▶ 계산식 보기' : '▼ 계산식 닫기';
+}
+function toggleCorp3MainDetail(){
+  const row = document.getElementById('corp3MainDetailRow');
+  const btn = document.getElementById('corp3MainDetailBtn');
+  const showing = row.style.display !== 'none';
+  row.style.display = showing ? 'none' : '';
+  btn.textContent = showing ? '▶ 법인세·가수금 계산식 보기' : '▼ 법인세·가수금 계산식 닫기';
+}
+
+
+// 감정평가 수수료 요율표 (기준 수수료, 원 단위) - 한국감정평가사협회 보수기준 참고
+function appraisalFeeCalc(v){
+  const b = [
+    {limit:50000000,        base:0,           rate:0},
+    {limit:500000000,       base:250000,      rate:11/10000, from:50000000},
+    {limit:1000000000,      base:745000,      rate:9/10000,  from:500000000},
+    {limit:5000000000,      base:1195000,     rate:8/10000,  from:1000000000},
+    {limit:10000000000,     base:4395000,     rate:7/10000,  from:5000000000},
+    {limit:50000000000,     base:7895000,     rate:6/10000,  from:10000000000},
+    {limit:100000000000,    base:31895000,    rate:5/10000,  from:50000000000},
+    {limit:300000000000,    base:56895000,    rate:4/10000,  from:100000000000},
+    {limit:600000000000,    base:136895000,   rate:3/10000,  from:300000000000},
+    {limit:1000000000000,   base:226895000,   rate:2/10000,  from:600000000000},
+    {limit:Infinity,        base:306895000,   rate:1/10000,  from:1000000000000}
+  ];
+  if(v<=50000000) return 250000;
+  for(const tier of b){
+    if(v<=tier.limit){
+      return tier.base + (v-tier.from)*tier.rate;
+    }
+  }
+}
+
+function toggleTraj(){
+  const rows = document.querySelectorAll('.traj-row-collapsible');
+  const btn = document.getElementById('trajToggleBtn');
+  if(!rows.length || !btn) return;
+  const expand = rows[0].classList.contains('traj-hidden');
+  rows.forEach(r=>r.classList.toggle('traj-hidden', !expand));
+  btn.textContent = expand ? '접기' : (btn.dataset.expandLabel || '펼쳐보기');
+}
+
+function calc(){
+  const propEok = parseFloat(document.getElementById('propValue').value)||0;
+  const advisorFee = 30000000; // 법무사·세무사 통합 고정 3,000만원 (실행 시 개별 협의 필요)
+
+  const propValue = propEok * 1e8;
+  const single = appraisalFeeCalc(propValue);
+  const needTwo = propValue > 1000000000; // 상증세법 시행령 §49① : 기준시가 10억 초과 시 2개 이상 감정기관 필요
+  const appraisalFee = needTwo ? single*2 : single;
+  document.getElementById('appraisalFee').value = needTwo
+    ? `${won(appraisalFee)} (2개 감정기관 × ${won(single)})`
+    : `${won(appraisalFee)} (기준 요율 자동산출)`;
+
+  // ---- 자본금 자동계산 = 부동산가액 - 부채 ----
+  const liabEok = parseFloat(document.getElementById('liabilities').value)||0;
+  const liabilities = liabEok * 1e8;
+  const netAsset = Math.max(0, propValue - liabilities); // 순자산가액
+  const capital = netAsset; // 자본금 = 순자산가액으로 자동 설정 (이월과세 자본금 요건 항상 충족)
+  document.getElementById('capital').value = (capital/1e8).toLocaleString('ko-KR',{maximumFractionDigits:2});
+
+  const within5y = true; // 법인 설립 후 5년 이내 취득으로 가정 (과밀억제권역 중과 대상)
+  const isHeavy = (region==='metro' && within5y);
+
+  // 취득세: 표준 4.6% (4%+지방교육세0.4%+농특세0.2%) / 중과 9.4%(취득세8%+지방교육세1.2%+농특세0.2%, 근사치)
+  const acqRate = isHeavy ? 0.094 : 0.046;
+  const acqTax = propValue * acqRate;
+
+  // 등록면허세(법인설립등기): 표준 0.4% / 대도시(과밀억제권역) 중과 1.2%
+  const regRate = (region==='metro') ? 0.012 : 0.004;
+  const regTax = capital * regRate;
+
+  // ---- 양도소득세 이월과세 (조특법 §32) ----
+  const acqCostEok = parseFloat(document.getElementById('acqCost').value)||0;
+  const holdYears = parseFloat(document.getElementById('holdYears').value)||0;
+  const applyDeferral = true; // 이월과세 신청 실행으로 가정 (요건 충족 시 항상 적용)
+
+  const acqCost = acqCostEok * 1e8;
+  const capitalOk = capital >= netAsset;           // 자본금은 항상 순자산가액으로 설정되므로 항상 충족
+  const holdOk = true;                              // 사업영위기간 등은 별도 확인 필요(항상 체크 노출)
+
+  const gain = Math.max(0, propValue - acqCost);        // 양도차익
+  const ltdRate = holdYears>=3 ? Math.min(30, holdYears*2) : 0; // 장기보유특별공제율(%)
+  const ltdAmt = gain * ltdRate/100;
+  const basicDeduct = 2500000; // 기본공제 250만원
+  const cgBase = Math.max(0, gain - ltdAmt - basicDeduct);
+  const cgResult = cgTaxCalc(cgBase);
+  const cgLocalTax = cgResult.tax * 0.10; // 개인지방소득세 10%
+  const cgTotal = cgResult.tax + cgLocalTax;
+
+  const deferralApplied = applyDeferral && capitalOk; // 요건 미충족 시 신청해도 배제
+  const immediateCG = deferralApplied ? 0 : cgTotal;
+
+  const totalTax = acqTax + regTax;
+  const totalFees = advisorFee + appraisalFee;
+  const grandTotal = totalTax + totalFees + immediateCG;
+
+  document.getElementById('totalOut').textContent = won(grandTotal);
+
+  const badge = document.getElementById('regimeBadge');
+  if(isHeavy){
+    badge.textContent = '취득세·등록면허세 중과세율 적용';
+    badge.className = 'badge warn';
+  } else {
+    badge.textContent = '표준세율 적용';
+    badge.className = 'badge ok';
+  }
+
+  const rows = [
+    {
+      name:'취득세 (지방교육세·농특세 포함)',
+      desc: isHeavy
+        ? `중과세율 ${(acqRate*100).toFixed(1)}% · 과밀억제권역 내 설립 5년 이내 취득 (지방세법 §13)`
+        : `표준세율 ${(acqRate*100).toFixed(1)}% · 부동산임대업 감면 미적용(지특법 §57조의2 제외 업종)`,
+      rate: (acqRate*100).toFixed(1)+'%',
+      amt: acqTax,
+      pill: isHeavy ? '<span class="pill high">중과</span>' : '<span class="pill low">표준</span>'
+    },
+    {
+      name:'등록면허세 (법인설립등기)',
+      desc: region==='metro'
+        ? '대도시(과밀억제권역) 내 법인설립 중과 1.2% (지방세법 §28)'
+        : '표준세율 0.4% (자본금 기준)',
+      rate: (regRate*100).toFixed(1)+'%',
+      amt: regTax,
+      pill: region==='metro' ? '<span class="pill high">중과</span>' : '<span class="pill low">표준</span>'
+    },
+    {
+      name:'법무사·세무사 수수료 (통합)',
+      desc:'설립등기·이전등기·이월과세 신청 등 자문 통합 가정액 · 실행 시 전문가와 개별 협의 필요',
+      rate:'-', amt: advisorFee, pill:''
+    }
+  ];
+  rows.push({
+    name:'감정평가 수수료'+(needTwo?' <span class="pill high">2개 기관</span>':''),
+    desc: needTwo
+      ? '기준시가 10억원 초과로 2개 이상 감정평가법인 필요(상증령 §49①) · 요율표 자동산출×2'
+      : '순자산가액 확정을 위한 필수 절차 · 요율표 자동산출',
+    rate:'-', amt: appraisalFee, pill:''
+  });
+  if(immediateCG > 0){
+    rows.push({
+      name:'양도소득세(이월과세 미적용분, 즉시납부)',
+      desc: !capitalOk
+        ? '자본금이 순자산가액에 미달하여 이월과세 요건 미충족 → 전환 시점에 즉시 과세'
+        : '이월과세 신청을 하지 않은 시나리오 → 전환 시점에 즉시 과세',
+      rate:'누진세율', amt: immediateCG, pill:'<span class="pill high">즉시납부</span>'
+    });
+  }
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = rows.map(r=>`
+    <tr>
+      <td><div class="item-name">${r.name}${r.pill}</div><div class="item-desc">${r.desc}</div></td>
+      <td class="num">${r.rate}</td>
+      <td class="num">${won(r.amt)}</td>
+    </tr>
+  `).join('') + `
+    <tr class="total">
+      <td>합계</td>
+      <td class="num">-</td>
+      <td class="num">${won(grandTotal)}</td>
+    </tr>
+  `;
+
+  document.getElementById('noteBox').innerHTML = `
+    <b>세금 vs 부대비용 비중</b> — 취득세+등록면허세 합계 <b>${won(totalTax)}</b> (${eok(totalTax)}), 법무사·세무사·감정평가 합계 <b>${won(totalFees)}</b>${immediateCG>0?`, 즉시납부 양도세 <b>${won(immediateCG)}</b>`:''}.
+    ${isHeavy ? '과밀억제권역 내 설립 5년 이내 취득이므로, 산업단지 내 본점 설치 또는 지방 소재 부동산부터 우선 전환하는 방안을 함께 검토할 필요가 있습니다.' : '비과밀억제권역/지방 소재로 표준세율이 적용되어 중과 리스크는 없는 조건입니다.'}
+  `;
+
+  // ---- 이월과세 요건 체크박스 표시 ----
+  document.getElementById('reqBox').innerHTML = `
+    <div class="req-check">
+      <span class="ic ${capitalOk?'pass':'fail'}">${capitalOk?'✓':'✕'}</span>
+      <div>자본금(${eok(capital)}) ≥ 순자산가액(${eok(netAsset)}) ${capitalOk?'— 충족':'— 미충족 (자본금 증액 필요)'}</div>
+    </div>
+    <div class="req-check">
+      <span class="ic pass">✓</span>
+      <div>사업 양도·양수는 포괄승계(3개월 이내) 또는 현물출자 방식이어야 함 — 별도 확인 필요</div>
+    </div>
+    <div class="req-check">
+      <span class="ic pass">✓</span>
+      <div>소비성서비스업(유흥주점업 등) 미해당, 주택·주택취득권리 제외 — 임대부동산은 이월과세 적용대상 업종에 해당</div>
+    </div>
+  `;
+
+  // ---- 양도소득세 이월과세 상세 테이블 ----
+  document.getElementById('cgTbody').innerHTML = `
+    <tr><td><div class="item-name">양도가액(현물출자·양도가액)</div></td><td class="num">-</td><td class="num">${won(propValue)}</td></tr>
+    <tr><td><div class="item-name">취득가액</div></td><td class="num">-</td><td class="num">-${won(acqCost)}</td></tr>
+    <tr><td><div class="item-name">양도차익</div></td><td class="num">-</td><td class="num">${won(gain)}</td></tr>
+    <tr><td><div class="item-name">장기보유특별공제</div><div class="item-desc">보유 ${holdYears}년</div></td><td class="num">${ltdRate.toFixed(0)}%</td><td class="num">-${won(ltdAmt)}</td></tr>
+    <tr><td><div class="item-name">기본공제</div></td><td class="num">-</td><td class="num">-${won(basicDeduct)}</td></tr>
+    <tr><td><div class="item-name">양도소득 과세표준</div></td><td class="num">-</td><td class="num">${won(cgBase)}</td></tr>
+    <tr><td><div class="item-name">양도소득세 산출세액</div><div class="item-desc">누진공제 ${won(cgResult.deduct)}</div></td><td class="num">${cgResult.rate.toFixed(0)}%</td><td class="num">${won(cgResult.tax)}</td></tr>
+    <tr><td><div class="item-name">개인지방소득세</div></td><td class="num">10%</td><td class="num">${won(cgLocalTax)}</td></tr>
+    <tr class="total"><td>이월과세 상당액 합계</td><td class="num">${deferralApplied?'<span class="pill low">이연</span>':'<span class="pill high">즉시납부</span>'}</td><td class="num">${won(cgTotal)}</td></tr>
+  `;
+
+  document.getElementById('cgTotalOut').textContent = won(cgTotal);
+  const dBadge = document.getElementById('deferralBadge');
+  if(deferralApplied){
+    dBadge.textContent = '전환 시 이연(법인세 후납)';
+    dBadge.className = 'badge ok';
+  } else {
+    dBadge.textContent = '전환 시점 즉시납부';
+    dBadge.className = 'badge warn';
+  }
+
+  // ---- 이월과세 상당액의 현재가치(매각 예정 시점까지 할인) ----
+  const saleYear = Math.max(0, parseFloat(document.getElementById('saleYear').value)||0);
+  const inflationRate = (parseFloat(document.getElementById('inflationRate').value)||0)/100;
+  const pv = cgTotal / Math.pow(1+inflationRate, saleYear);
+
+  document.getElementById('cgPvLine').innerHTML = deferralApplied
+    ? `${saleYear}년 후 매각 가정, 물가상승률 ${(inflationRate*100).toFixed(1)}% 할인 시 현재가치 <b style="color:#fff;">${won(pv)}</b>`
+    : `이월과세 미적용(즉시납부)이므로 현재가치도 동일 <b style="color:#fff;">${won(cgTotal)}</b>`;
+
+  document.getElementById('cgNoteBox').innerHTML = deferralApplied
+    ? `<b>이연 처리</b> — 자본금 요건을 충족하여 위 <b>${won(cgTotal)}</b>은 전환 시점에 개인이 납부하지 않고, <b>법인이 향후 해당 부동산을 처분할 때</b> 그 시점의 법인이 양도소득세 상당액(법인세로)을 납부합니다. 전환 시 현금유출에는 포함되지 않으나, 향후 법인 자산 매각 시 반드시 반영해야 할 잠재부채입니다. (처분 예정 시점인 ${saleYear}년 후 기준 현재가치는 약 <b>${won(pv)}</b>입니다)`
+    : `<b>즉시납부</b> — ${!capitalOk ? '자본금이 순자산가액에 미달하여 이월과세 요건이 충족되지 않으므로' : '이월과세를 신청하지 않는 시나리오이므로'} 위 <b>${won(cgTotal)}</b>은 법인전환 시점에 개인이 즉시 납부해야 하며, 위 총 예상 전환 비용에 포함되어 있습니다.`;
+
+  // ================= 부동산 비율·주식가치 추이 시뮬레이션 =================
+  const rentYield = (parseFloat(document.getElementById('rentYield').value)||0)/100;
+  const expenseRatio = (parseFloat(document.getElementById('expenseRatio').value)||0)/100;
+  const parValue = 10000; // 액면가액 고정
+  const shares = Math.max(1, capital/parValue);
+  const corpPropStepYears = parseInt(document.getElementById('corpPropStepYears').value)||0;
+  const corpPropStepRate = (parseFloat(document.getElementById('corpPropStepRate').value)||0)/100;
+
+  // 법인 부동산 재평가: 매년이 아니라 지정한 주기(년)가 도래할 때마다 계단식으로 반영
+  function corpPropValueAtYear(y){
+    if(corpPropStepYears<=0) return propValue;
+    const steps = Math.floor(y / corpPropStepYears);
+    return propValue * Math.pow(1+corpPropStepRate, steps);
+  }
+
+  function corpTax(pretax){ // 법인세(지방소득세 별도) : 2억 이하 10%, 2억 초과 20%(누진공제 2천만원)
+    if(pretax<=0) return 0;
+    if(pretax<=200000000) return pretax*0.10;
+    return pretax*0.20 - 20000000;
+  }
+
+  // 연간 세후순이익 (매년 동일 가정: 임대료율 고정, 전액 사내유보. 부동산가액은 재평가 주기마다 계단식 반영)
+  const rentIncome = propValue * rentYield;
+  const pretaxProfit = rentIncome * (1-expenseRatio);
+  const corpTaxAmt = corpTax(pretaxProfit);
+  const localCorpTax = corpTaxAmt * 0.10; // 법인지방소득세 10%
+  const afterTaxProfit = Math.max(0, pretaxProfit - corpTaxAmt - localCorpTax);
+  const retainedPerYear = afterTaxProfit; // 배당 0%, 전액 유보
+
+  function weightedValue(ratioPct, nsv, npv){
+    // nsv: 순자산가치/주, npv: 순손익가치/주
+    let val;
+    if(ratioPct>=80) val = nsv;
+    else if(ratioPct>=50) val = (npv*2 + nsv*3)/5;
+    else val = (npv*3 + nsv*2)/5;
+    return Math.max(val, nsv*0.8); // 순자산가치 80% 하한
+  }
+
+  const maxCap = 100; // 안전상 최대 시뮬레이션 연수
+  const deferredLiability = deferralApplied ? cgTotal : 0; // 이월과세 상당액 = 이연된 잠재부채
+  const traj = [];
+  let cumRetained = 0;
+  let dropYear = null; // 부동산비율이 80% 밑으로 처음 떨어지는 연차
+  for(let y=0; y<=maxCap; y++){
+    if(y>0) cumRetained += retainedPerYear;
+    const curPropValue = corpPropValueAtYear(y);
+    const revalGain = curPropValue - propValue; // 최초 전환 시점 대비 재평가 증가분(순자산가치에 가산)
+    const totalAssets = curPropValue + cumRetained;
+    const rawEquity = netAsset + cumRetained + revalGain; // 자기자본(부채 반영 전) = 초기 순자산 + 누적유보 + 재평가증가분
+    const liabilityBooked = y>=5 ? deferredLiability : 0; // 5년 경과 후 이월과세액이 법인 부채로 계상되어 순자산 감소
+    const equity = Math.max(0, rawEquity - liabilityBooked);
+    const ratio = totalAssets>0 ? (curPropValue/totalAssets*100) : 100;
+    const nsvPerShare = equity/shares;
+    const npvPerShare = (afterTaxProfit/0.10)/shares; // 환원율 10%
+    const valuation = weightedValue(ratio, nsvPerShare, npvPerShare);
+    traj.push({y, ratio, totalAssets, equity, rawEquity, liabilityBooked, nsvPerShare, npvPerShare, valuation, curPropValue});
+    if(y>=5 && ratio<80){ dropYear = y; break; } // 80% 미만 도달 시점까지만 표시
+    if(y>=5 && retainedPerYear<=0 && corpPropStepYears<=0){ break; } // 이익유보·재평가 모두 없어 더 이상 비율이 낮아지지 않는 경우 조기 종료
+  }
+  const droppedBelow80 = dropYear!==null;
+  const lastIdx = traj.length-1; // 표에 표시할 마지막 연차(=80% 미만 도달 연차 또는 도달 불가 시 정체 연차)
+
+  // 6년차 ~ (마지막 행 직전)까지는 접을 수 있도록 렌더링
+  const hiddenStart = 6, hiddenEnd = lastIdx-1;
+  const hasHidden = hiddenEnd>=hiddenStart;
+  let trajHtml = '';
+  traj.forEach((r,idx)=>{
+    const isHidden = hasHidden && idx>=hiddenStart && idx<=hiddenEnd;
+    const isTargetRow = (idx===lastIdx) && droppedBelow80 && idx>5;
+    const barColor = r.ratio>=80 ? 'var(--red)' : (r.ratio>=50 ? 'var(--amber)' : 'var(--green)');
+    const methodLabel = r.ratio>=80 ? '순자산가치 100%' : (r.ratio>=50 ? '순손익2:순자산3' : '순손익3:순자산2');
+    trajHtml += `
+    <tr class="${idx===5||isTargetRow?'year-hl':''} ${isHidden?'traj-hidden traj-row-collapsible':''}">
+      <td>${idx===0?'전환시점':idx+'년차'}${isTargetRow?' <span class="pill high">80%↓ 진입</span>':''}</td>
+      <td class="num"><div class="ratio-cell"><div class="ratio-bar"><div class="ratio-bar-fill" style="width:${Math.min(100,r.ratio).toFixed(0)}%;background:${barColor}"></div></div><span class="ratio-num">${r.ratio.toFixed(1)}%</span></div></td>
+      <td class="num">${won(r.nsvPerShare)}</td>
+      <td class="num">${won(r.npvPerShare)}</td>
+      <td class="num" style="font-size:11.5px;">${methodLabel}</td>
+      <td class="num" style="font-weight:800;color:var(--navy);">${won(r.valuation)}</td>
+    </tr>`;
+    if(hasHidden && idx===hiddenStart-1){
+      trajHtml += `
+      <tr class="traj-toggle">
+        <td colspan="6"><button class="traj-toggle-btn" id="trajToggleBtn" data-expand-label="${hiddenEnd-hiddenStart+1}개 연차 펼쳐보기 (${hiddenStart}~${hiddenEnd}년차)" onclick="toggleTraj()">${hiddenEnd-hiddenStart+1}개 연차 펼쳐보기 (${hiddenStart}~${hiddenEnd}년차)</button></td>
+      </tr>`;
+    }
+  });
+  document.getElementById('trajBody').innerHTML = trajHtml;
+  window._trajExpanded = false;
+
+  if(!droppedBelow80){
+    document.getElementById('trajCapNote').innerHTML = `현재 입력값 기준으로는 ${lastIdx}년차까지 부동산비율이 80% 밑으로 떨어지지 않아, 이익유보가 정체되는 시점(또는 시뮬레이션 상한)까지만 표시했습니다. 임대료 수익률·경비율을 조정하면 결과가 달라질 수 있습니다.`;
+  } else {
+    document.getElementById('trajCapNote').innerHTML = '';
+  }
+
+  const rv = traj[5];
+
+  // ---- 5년차 고정 검토: 실제 추세 vs 80% 미만 강제 반영 비교 (주식가치 총액 기준) ----
+  const forcedRatio = 79.9; // 80% 미만 가정 시 대표 비율(50~80% 구간)
+  const forcedValuation = weightedValue(forcedRatio, rv.nsvPerShare, rv.npvPerShare);
+  const rvTotal = rv.valuation * shares;
+  const forcedTotal = forcedValuation * shares;
+  const diffTotal = forcedTotal - rvTotal;
+
+  document.getElementById('forcedTotalOut').textContent = won(forcedTotal);
+  document.getElementById('forcedTotalSubline').innerHTML = rv.ratio < 80
+    ? '순손익2:순자산3 가중평균 (하한 순자산가치 80%) · 5년차 부동산비율은 추세상 이미 80% 미만'
+    : '순손익2:순자산3 가중평균 (하한 순자산가치 80%) · 가수금 투입으로 80% 미만 조정 가정';
+
+  // ---- 80% 미만 맞추기 위한 가수금(대출) 소요액 (5년차 기준) ----
+  const targetRatio = 0.799; // 80% 미만 확보를 위한 목표
+  const requiredTotalAssets = propValue/targetRatio;
+  const gasugeumNeeded = Math.max(0, requiredTotalAssets - rv.totalAssets);
+
+  document.getElementById('gasugeumHeroOut').textContent = won(gasugeumNeeded);
+  document.getElementById('gasugeumHeroSubline').textContent = rv.ratio < 80
+    ? '5년차 부동산비율이 이미 80% 미만이라 추가 가수금 없이 조건 충족'
+    : '5년차 기준, 대표이사 가수금·금융권 대출 등으로 조달 가정';
+
+  // ---- 위 세 가지 결과(추세유지→가수금 투입→조정 후)를 하나의 흐름도로 통합 표시 ----
+  if(rv.ratio < 80){
+    document.getElementById('ratioFlowBox').innerHTML = `
+      <div class="flow-conclusion" style="margin-top:0;">
+        5년차 부동산비율이 이미 <b>${rv.ratio.toFixed(1)}%</b>로 80% 미만을 충족하고 있어, 별도 가수금(대출) 유입 없이도 가중평균 방식(순손익:순자산) 평가가 적용되며 5년차 주식가치 총액은 <b>${won(rvTotal)}</b>(${eok(rvTotal)})입니다.
+      </div>
+    `;
+  } else {
+    document.getElementById('ratioFlowBox').innerHTML = `
+      <div class="flow-track flow-track-wide">
+        <div class="flow-step">
+          <div class="fs-tag">5년차 추세 유지 시 (부동산비율 ${rv.ratio.toFixed(1)}%)</div>
+          <div class="fs-label">80% 이상 → 순자산가치 100% 반영</div>
+          <div class="fs-val">${eok(rvTotal)}</div>
+        </div>
+        <div class="flow-arrow-h">+</div>
+        <div class="flow-step gasu">
+          <div class="fs-tag">가수금(대출) 투입</div>
+          <div class="fs-label">대표이사 가수금 · 금융권 대출 등</div>
+          <div class="fs-val">${eok(gasugeumNeeded)}</div>
+        </div>
+        <div class="flow-arrow-h">→</div>
+        <div class="flow-step win">
+          <div class="fs-tag">80% 미만 조정 후</div>
+          <div class="fs-label">순손익2:순자산3 가중평균 (하한 순자산가치 80%)</div>
+          <div class="fs-val">${eok(forcedTotal)}</div>
+        </div>
+      </div>
+      <div class="flow-conclusion" style="margin-top:14px;">
+        5년차 총자산 <b>${won(rv.totalAssets)}</b> 상태에서 부동산비율을 80% 미만으로 낮추려면 현금성자산을 최소 <b>${won(gasugeumNeeded)}</b>(${eok(gasugeumNeeded)})만큼 늘려야 합니다(대표이사 가수금 또는 금융권 대출 등). 가수금은 자산·부채가 동시에 증가해 순자산가치(자기자본)에는 영향이 없으므로, 유입 후 주식가치 총액은 <b>${won(rvTotal)}</b> → <b>${won(forcedTotal)}</b>로 낮아질 것으로 추정됩니다 (변화폭 ${diffTotal<0?'절감 ':'증가 '}<b>${won(Math.abs(diffTotal))}</b>).
+      </div>
+    `;
+  }
+
+  // ================= 5년 후 수증자별 증여세 비교 (②③ 공통 수증자 입력 사용) =================
+  const giftRatio = Math.min(100, Math.max(0, parseFloat(document.getElementById('giftRatio').value)||100)) / 100;
+
+  // ① 개인부동산 100% 계속 보유 시나리오 (개인부동산 연간 가치상승률 입력값 사용)
+  const personalPropGrowth = (parseFloat(document.getElementById('personalPropGrowth').value)||0)/100;
+  const futurePropValue = propValue * Math.pow(1+personalPropGrowth, 5); // 5년 후 개인부동산 가치상승률 반영 시가
+  const personalRentPretax = rentIncome * (1-expenseRatio); // 경비 제외 임대소득(연)
+  const inc = cgTaxCalc(personalRentPretax); // 종합소득세 누진세율표(6~45%) 준용
+  const incLocal = inc.tax*0.10; // 지방소득세 10%
+  const personalRentAfterTax = personalRentPretax - inc.tax - incLocal;
+  const personalRentAccum5y = personalRentAfterTax * 5; // 5년간 세후 임대료 누적(단순 합산, 재투자수익 미반영)
+  const scenarioA_full = futurePropValue + personalRentAccum5y;
+  const scenarioA_total = scenarioA_full * giftRatio; // 증여 비율 반영
+
+  // ② 법인주식(80% 미만 조정) 증여 시나리오 — 위에서 계산한 forcedTotal 재사용
+  const scenarioB_full = forcedTotal;
+  const scenarioB_total = scenarioB_full * giftRatio; // 증여 비율 반영
+
+  const REPORT_CREDIT = 0.03; // 신고세액공제율 3% — 신고기한(증여일이 속하는 달의 말일부터 3개월) 내 자진신고 가정 (상증법 §69)
+
+  // ①②는 위 "5년 후 증여세 비교" 카드의 수증자별 지분율·관계(shareholders)를 그대로 적용해 배분하며,
+  // 두 증여자가 같은 수증자 기준으로 봤을 때 둘 다 부모(또는 둘 다 조부모)이면 그 수증자에 한해
+  // 상증법 §47②(동일인 합산과세)에 따라 자동으로 합산합니다. 수증자마다 결과가 다를 수 있습니다.
+  function giftTaxForShareholders(totalValue){
+    let totalTax = 0, totalDeduct = 0, totalBase = 0;
+    const rows = shareholders.map(function(s){
+      const r = (s.ratio||0)/100;
+      const donorGroups = computeDonorGroupsForRecipient(s);
+      let sTax = 0, sBase = 0, sDed = 0;
+      donorGroups.forEach(function(g){
+        const rel = g.rel || 'adultChild';
+        const gr = (g.ratio||0)/100;
+        const alloc = totalValue * gr * r;
+        const ded = REL_DEDUCTION[rel];
+        const base = Math.max(0, alloc - ded);
+        const taxBeforeCredit = taxWithSkipGen(base, rel);
+        const tax = taxBeforeCredit * (1-REPORT_CREDIT); // 신고세액공제 3% 반영 (기한 내 자진신고 가정)
+        sTax += tax; sBase += base; sDed += ded;
+      });
+      totalTax += sTax; totalDeduct += sDed; totalBase += sBase;
+      return {alloc: totalValue*r, ded:sDed, base:sBase, tax:sTax, ratio:s.ratio};
+    });
+    return {rows, totalDeduct, totalBase, totalTax};
+  }
+
+  const giftA = giftTaxForShareholders(scenarioA_total);
+  const giftB = giftTaxForShareholders(scenarioB_total);
+
+  // ---- 개인 증여 시 수증자가 추가로 부담하는 증여취득세 ----
+  // 무상취득(증여) 표준세율 3.5% + 지방교육세 0.3% + 농특세 0.2% = 4.0%, 과세대상은 부동산 지분만(누적임대료 현금분 제외)
+  const giftAcqTaxRate = 0.04;
+  const giftedPropertyPortion = futurePropValue * giftRatio;
+  const giftAcquisitionTax = giftedPropertyPortion * giftAcqTaxRate;
+
+  // ---- 최종 비교: 법인전환 총부담(전환비용+법인주식증여세) vs 개인 유지 총부담(취득세+증여세) ----
+  const totalCostPersonal = giftA.totalTax + giftAcquisitionTax; // 개인 명의 유지 → 취득세+증여세 (전부 수증자 부담)
+  const totalCostCorp = grandTotal + giftB.totalTax; // 법인전환 → 전환비용(부모 부담) + 법인주식 증여세(수증자 부담)
+  const finalDiff = totalCostPersonal - totalCostCorp; // 양수면 법인전환이 유리 (①②만 비교, 아래 조건 카드용)
+
+  // ---- 실제 자금출처가 필요한 "수증자 부담분"만 별도 산출 ----
+  const childBurdenPersonal = giftA.totalTax + giftAcquisitionTax; // 개인 시나리오는 취득세·증여세 모두 수증자 부담
+  const childBurdenCorp = giftB.totalTax; // 법인 시나리오는 전환비용을 원소유주(부모)가 부담하므로 수증자는 증여세만 부담
+  const childDiff = childBurdenPersonal - childBurdenCorp; // ①②만 비교, 아래 조건 카드용
+
+  // ================= ③ 법인 증여 + 가수금 플랜 =================
+  const corp3MarketRate = corp3RateMode==='jwd' ? 4.6 : (parseFloat(document.getElementById('corp3WeightedRate').value)||0);
+
+  // 주식 증여가액(②와 동일한 5년 후 주식가치 기준)을 특정법인에 증여
+  const stockGiftValue = scenarioB_total;
+
+  // 1) 주식 무상증여 → 특정법인의 자산수증이익 → 법인세
+  const stockSteps = corp3TaxSteps(stockGiftValue, corp3Type);
+  const corpTaxOnGift = stockSteps.withLocal;
+  const nationalCorpTax = stockSteps.subtotal; // 지방소득세 제외한 산출세액 (§45의5② 한도 계산용)
+  const netStockBenefit = stockGiftValue - corpTaxOnGift;
+
+  // 2) 가수금(무이자 대여) = 법인세 상당액만큼. 이자상당액은 이자비용 절감일 뿐이라 법인세 없음(1호, 무상제공)
+  const gasugeumPrincipal = corpTaxOnGift;
+  const gasugeumInterestBenefit = gasugeumPrincipal * corp3MarketRate/100;
+
+  // 3) 주식증여(세후)+대여이자상당액은 같은 "1호"로 합산되어 1억원 문턱을 함께 판정
+  const item1TotalNet = netStockBenefit + gasugeumInterestBenefit;
+  const item1TotalGross = stockGiftValue + gasugeumInterestBenefit; // 직접 증여받았다면(§45의5② 한도 계산용, 법인세 차감 전)
+
+  let corp3TotalTax = 0;
+  let corp3TotalDeduction = 0;
+  let corp3TotalBase = 0;
+  const corp3Rows = shareholders.map(function(s, idx){
+    const donorGroupsForCorp3 = computeDonorGroupsForRecipient(s);
+    const r = (s.ratio||0)/100;
+    let sTax = 0;
+    let overCount = 0;
+
+    const groupDetails = donorGroupsForCorp3.map(function(g){
+      const gr = (g.ratio||0)/100;
+      const rel = g.rel || 'adultChild';
+      const allocStock = netStockBenefit * gr * r;
+      const allocLoan = gasugeumInterestBenefit * gr * r;
+      const allocTotal = allocStock + allocLoan;
+      const isOver = allocTotal >= 100000000;
+      const ded = REL_DEDUCTION[rel];
+      const base = isOver ? Math.max(0, allocTotal - ded) : 0;
+      const rawTax = giftTaxCalc(base).tax;
+      const computedTax = isOver ? taxWithSkipGen(base, rel) : 0;
+
+      // §45의5② 한도: 직접 증여받았다면의 증여세 상당액 − 법인세 상당액(지방소득세 제외, 이 증여자그룹·수증자 몫)
+      // 주의: 이 한도 기준액은 세대생략 할증(30~40%)을 적용하지 않은 순수 산출세액입니다.
+      const directGrossAlloc = item1TotalGross * gr * r;
+      const directBase = Math.max(0, directGrossAlloc - ded);
+      const directTax = giftTaxCalc(directBase).tax;
+      const corpTaxShare = nationalCorpTax * gr * r;
+      const cap = Math.max(0, directTax - corpTaxShare);
+      const capApplied = isOver && computedTax > cap;
+      const taxBeforeCredit = isOver ? Math.min(computedTax, cap) : 0;
+      const tax = taxBeforeCredit * (1-REPORT_CREDIT); // 신고세액공제 3% 반영 (기한 내 자진신고 가정)
+
+      sTax += tax;
+      if(isOver){ overCount++; corp3TotalDeduction += ded; corp3TotalBase += base; }
+
+      return { g, rel, allocStock, allocLoan, allocTotal, isOver, ded, base, rawTax, computedTax,
+        directGrossAlloc, directBase, directTax, corpTaxShare, cap, capApplied, taxBeforeCredit, tax };
+    });
+
+    corp3TotalTax += sTax;
+    const allocTotalSum = groupDetails.reduce(function(a,gd){ return a+gd.allocTotal; }, 0);
+    const multiGroup = donorGroupsForCorp3.length > 1;
+
+    const relDisplay = multiGroup
+      ? groupDetails.map(function(gd){ return gd.g.label+': '+REL_LABELS[gd.rel]+(isSkipGen(gd.rel)?'(세대생략)':''); }).join('<br>')
+      : REL_LABELS[groupDetails[0].rel] + (isSkipGen(groupDetails[0].rel)?' <span class="item-desc">(세대생략)</span>':'');
+
+    const detailBlocks = groupDetails.map(function(gd){
+      const groupLabel = multiGroup ? (' — '+gd.g.label) : '';
+      return (
+        '<div class="calc-block">' +
+          '<div class="cb-title">1단계'+groupLabel+' — 배분이익(1호 합산)</div>' +
+          corp3CalcLine('주식 증여이익(세후) × 증여자그룹지분 '+(gd.g.ratio||0).toFixed(1)+'% × 수증자지분 '+(s.ratio||0).toFixed(1)+'%', won(gd.allocStock)) +
+          corp3CalcLine('대여 이자상당액 × 동일 비율', won(gd.allocLoan)) +
+          corp3CalcLine('= 배분이익 합계', won(gd.allocTotal)) +
+          corp3CalcLine('1억원 판정', gd.isOver ? '1억 이상 → 과세대상' : '1억 미만 → 비과세') +
+        '</div>' +
+        (gd.isOver ? (
+        '<div class="calc-block">' +
+          '<div class="cb-title">2단계'+groupLabel+' — 증여세 계산 (§45의5① 원칙, 관계: '+REL_LABELS[gd.rel]+')</div>' +
+          corp3CalcLine('과세대상 배분이익', won(gd.allocTotal)) +
+          corp3CalcLine('− 증여재산공제 ('+REL_LABELS[gd.rel]+')', won(gd.ded)) +
+          corp3CalcLine('= 과세표준', won(gd.base)) +
+          corp3CalcLine('산출세액(누진세율)', won(gd.rawTax)) +
+          (isSkipGen(gd.rel) ? corp3CalcLine('× 세대생략 할증', won(gd.computedTax)) : '') +
+          corp3CalcLine('= 원칙 증여세', won(gd.computedTax), {final:true}) +
+        '</div>' +
+        '<div class="calc-block">' +
+          '<div class="cb-title">3단계'+groupLabel+' — §45의5② 한도 검토 (직접증여 대비 상한)</div>' +
+          corp3CalcLine('1호 총이익(세전, 이 증여자그룹·수증자 몫)', won(gd.directGrossAlloc)) +
+          corp3CalcLine('− 증여재산공제 ('+REL_LABELS[gd.rel]+')', won(gd.ded)) +
+          corp3CalcLine('= 직접증여 과세표준', won(gd.directBase)) +
+          corp3CalcLine('직접 증여받았다면의 증여세 (세대생략 할증 미적용 — §45의5② 한도 산정 기준)', won(gd.directTax)) +
+          corp3CalcLine('− 법인세 상당액(지방소득세 제외) × 비율', won(gd.corpTaxShare)) +
+          corp3CalcLine('= 한도액', won(gd.cap), {final:true}) +
+          corp3CalcLine('min(원칙 증여세, 한도액)', won(gd.taxBeforeCredit) + (gd.capApplied?' (한도 적용됨)':'')) +
+          corp3CalcLine('× 신고세액공제 3% 차감 (상증법 §69, 신고기한 내 자진신고 가정)', '−'+won(gd.taxBeforeCredit*REPORT_CREDIT)) +
+          corp3CalcLine('= 이 증여자그룹 몫 최종 세액', won(gd.tax), {final:true}) +
+        '</div>') : '')
+      );
+    }).join('');
+
+    const sumBlock = multiGroup
+      ? ('<div class="calc-block"><div class="cb-title">전체 증여자그룹 합산</div>' + corp3CalcLine('이 주주의 최종 예상 납부세액 (모든 증여자그룹 합산)', won(sTax), {final:true}) + '</div>')
+      : '';
+
+    const detailHtml = (
+      '<tr class="detail-row" id="corp3-detail-row-'+idx+'" style="display:none;"><td colspan="6">' +
+        '<div class="calc-steps">' + detailBlocks + sumBlock + '</div>' +
+      '</td></tr>'
+    );
+
+    return {
+      html: `<tr>
+        <td class="item-name">주주 ${idx+1}</td>
+        <td>${relDisplay}</td>
+        <td class="num">${(s.ratio||0).toFixed(1)}%</td>
+        <td class="num${overCount>0?' pill-over':''}">${won(allocTotalSum)}${overCount>0?' <span class="pill high">과세</span>':' <span class="pill low">비과세</span>'}</td>
+        <td class="num">${overCount>0?overCount+'건':'-'}</td>
+        <td class="num">${won(sTax)}<br><button type="button" class="detail-toggle" id="corp3-detail-btn-${idx}" onclick="toggleCorp3Detail(${idx})">▶ 계산식 보기</button></td>
+      </tr>` + detailHtml
+    };
+  });
+  document.getElementById('corp3Tbody').innerHTML = corp3Rows.map(function(r){ return r.html; }).join('');
+
+  document.getElementById('corp3Summary').innerHTML =
+    `<b>주식 증여가액</b>(②와 동일, 5년 후 주식가치) ${won(stockGiftValue)}에 ${corp3Type==='small'?'소규모 성실신고대상법인':'일반법인'} 세율 적용 → <b>법인세 상당액 ${won(corpTaxOnGift)}</b>. 이 법인세만큼 증여자가 특정법인에 무이자로 대여(가수금 ${won(gasugeumPrincipal)}) → 이자상당액(${corp3MarketRate.toFixed(2)}%) ${won(gasugeumInterestBenefit)}. 주식 증여이익(세후, ${won(netStockBenefit)}) + 대여 이자상당액 = 1호 합산 총이익 <b>${won(item1TotalNet)}</b>을 아래에서 주주별 지분율로 배분해 1억원 문턱을 판정합니다.`;
+
+  const corp3BracketLines = stockSteps.steps.map(function(st){
+    return corp3CalcLine(st.range+' 구간 ('+won(st.amount)+' × '+(st.rate*100).toFixed(0)+'%)', won(st.tax));
+  }).join('');
+  document.getElementById('corp3MainDetailRow').innerHTML = `
+    <div class="calc-steps">
+      <div class="calc-block">
+        <div class="cb-title">1단계 — 주식 증여 → 특정법인의 법인세</div>
+        ${corp3CalcLine('주식 증여가액(②와 동일, 5년 후 주식가치)', won(stockGiftValue))}
+        ${corp3CalcLine('법인 유형', corp3Type==='small'?'소규모 성실신고대상법인':'일반법인')}
+        ${corp3BracketLines}
+        ${corp3CalcLine('산출세액 합계', won(stockSteps.subtotal))}
+        ${corp3CalcLine('× 1.1 (지방소득세 10% 근사 포함)', won(corpTaxOnGift), {final:true})}
+      </div>
+      <div class="calc-block">
+        <div class="cb-title">2단계 — 주식 증여이익(세후)</div>
+        ${corp3CalcLine('주식 증여가액(세전)', won(stockGiftValue))}
+        ${corp3CalcLine('− 법인세 상당액(1단계 결과)', won(corpTaxOnGift))}
+        ${corp3CalcLine('= 주식 증여이익(세후)', won(netStockBenefit), {final:true})}
+      </div>
+      <div class="calc-block">
+        <div class="cb-title">3단계 — 가수금(무이자 대여) 및 이자상당액</div>
+        ${corp3CalcLine('가수금 대여원금 = 법인세 상당액(1단계 결과)', won(gasugeumPrincipal))}
+        ${corp3CalcLine('적정이자율', corp3MarketRate.toFixed(2)+'%')}
+        ${corp3CalcLine('대여 이자상당액 = 원금 × 적정이자율', won(gasugeumInterestBenefit), {final:true})}
+        <div class="ti-desc" style="margin-top:6px;">이자를 받지 않아 절감된 이자비용은 법인이 지출을 하지 않은 것일 뿐이라 익금이 아니므로, 이 부분은 법인세가 붙지 않습니다.</div>
+      </div>
+      <div class="calc-block">
+        <div class="cb-title">4단계 — 1호(무상제공) 합산 총이익</div>
+        ${corp3CalcLine('주식 증여이익(세후, 2단계 결과)', won(netStockBenefit))}
+        ${corp3CalcLine('+ 대여 이자상당액(3단계 결과)', won(gasugeumInterestBenefit))}
+        ${corp3CalcLine('= 1호 합산 총이익', won(item1TotalNet), {final:true})}
+        <div class="ti-desc" style="margin-top:6px;">이 총이익을 아래 표에서 주주별 지분율로 나눠, 각자 1억원을 넘는지 따로 판정합니다(같은 "1호"라서 두 이익을 합산해서 봅니다).</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('corp3Note').innerHTML =
+    `<b>계산 근거</b> — 대여 이자상당액은 이자비용 절감일 뿐 특정법인의 익금이 아니므로 법인세가 붙지 않습니다. 주식 증여와 대여이자상당액은 같은 "1호(무상제공)"로 분류되어 <b>주주별로 합산</b>한 뒤 1억원 문턱을 판정했으며, 넘는 경우 그 주주의 관계별 공제를 한 번만 적용한 뒤 누진세율(및 손자녀 세대생략 할증)을 반영했습니다. <b>상증법 §45의5②의 한도</b>도 적용했습니다 — 이 방식으로 계산한 증여세가 "직접 증여받았다면의 증여세 − 법인세 상당액(지방소득세 제외) × 지분율"보다 크면, 그 초과분은 없는 것으로 보아 한도액으로 낮춥니다. 주주별 "계산식 보기"에서 한도가 실제로 적용됐는지 확인할 수 있습니다.`;
+
+  // 전환비용(부모)+법인세(가수금으로 즉시 커버되어 수증자/법인 현금유출 없음, 원금은 부채로 이월)+증여세(수증자 실부담)
+  const corp3ChildCashNeed = corp3TotalTax; // 수증자가 당장 마련해야 하는 현금은 증여세뿐
+
+  document.getElementById('corp3ChildBurden').textContent = won(corp3ChildCashNeed);
+  const corp3VsCorp = childBurdenCorp - corp3ChildCashNeed; // 양수면 ③이 더 유리(자금부담 적음)
+  const corp3VsPersonal = childBurdenPersonal - corp3ChildCashNeed;
+  document.getElementById('corp3CompareBadge').className = 'badge ' + (corp3VsCorp>=0 ? 'ok' : 'warn');
+  document.getElementById('corp3CompareBadge').textContent = corp3VsCorp>=0
+    ? `②(개인 직접증여) 대비 약 ${won(Math.abs(corp3VsCorp))} 적음`
+    : `②(개인 직접증여) 대비 약 ${won(Math.abs(corp3VsCorp))} 많음`;
+  document.getElementById('corp3CompareNote').innerHTML =
+    `③ 시나리오에서 수증자가 실제로 마련해야 하는 자금은 증여세 <b>${won(corp3ChildCashNeed)}</b>뿐입니다(전환비용은 증여자 부담, 법인세는 증여자의 무상대여로 즉시 커버). ①개인 명의 유지(<b>${won(childBurdenPersonal)}</b>) 대비 약 <b>${won(Math.abs(corp3VsPersonal))}</b> ${corp3VsPersonal>=0?'적고':'많고'}, ②법인주식 직접증여(<b>${won(childBurdenCorp)}</b>) 대비 약 <b>${won(Math.abs(corp3VsCorp))}</b> ${corp3VsCorp>=0?'적습니다':'많습니다'}.`;
+
+  const totalCostScenario3 = grandTotal + corpTaxOnGift + corp3TotalTax; // 전환비용 + 특정법인 법인세 + 증여세(수증자 등 전체)
+
+  // ---- 3가지 경로 최종 비교 (한눈에 보기) ----
+  const totalCostPaths = [
+    { key:'personal', label:'개인 명의 유지 후 증여', val: totalCostPersonal },
+    { key:'corp', label:'법인전환 후 주식 직접증여', val: totalCostCorp },
+    { key:'corp3', label:'법인전환 후 특정법인 증여+가수금', val: totalCostScenario3 },
+  ];
+  const bestTotal = totalCostPaths.reduce(function(a,b){ return b.val<a.val?b:a; });
+
+  document.getElementById('flowConclusion').innerHTML =
+    `5년 뒤 시점 기준, <b>${bestTotal.label}</b>이 세 경로 중 총비용이 가장 적습니다(약 ${won(bestTotal.val)}). (① 개인 취득세+증여세 ${won(totalCostPersonal)} · ② 전환비용+주식증여세 ${won(totalCostCorp)} · ③ 전환비용+법인세+증여세 ${won(totalCostScenario3)})`;
+
+  const childBurdenPaths = [
+    { key:'personal', label:'개인 명의 유지 후 증여', val: childBurdenPersonal },
+    { key:'corp', label:'법인전환 후 주식 직접증여', val: childBurdenCorp },
+    { key:'corp3', label:'법인전환 후 특정법인 증여+가수금', val: corp3ChildCashNeed },
+  ];
+  const bestChild = childBurdenPaths.reduce(function(a,b){ return b.val<a.val?b:a; });
+
+  // ---- ③ 특정법인 증여+가수금 요약 히어로 박스 (5년 후 증여세 비교 카드 진입 전 미리보기) ----
+  document.getElementById('corp3HeroTotal').textContent = won(totalCostScenario3);
+  document.getElementById('corp3HeroTotalDesc').innerHTML =
+    `전환비용 ${won(grandTotal)} + 법인세 ${won(corpTaxOnGift)} + 증여세 ${won(corp3TotalTax)}`;
+  document.getElementById('corp3HeroChild').textContent = won(corp3ChildCashNeed);
+  const corp3HeroBadgeEl = document.getElementById('corp3HeroBadge');
+  if(bestChild.key==='corp3'){
+    corp3HeroBadgeEl.textContent = '★ 유리';
+    corp3HeroBadgeEl.className = 'badge ok';
+  } else {
+    corp3HeroBadgeEl.textContent = '비교 참고용';
+    corp3HeroBadgeEl.className = 'badge warn';
+  }
+
+  document.getElementById('flowChildConclusion').innerHTML =
+    `<b>수증자 자금출처 관점</b> — <b>${bestChild.label}</b> 경로에서 수증자가 실제로 마련해야 하는 자금이 가장 적습니다(약 ${won(bestChild.val)}). (① ${won(childBurdenPersonal)} · ② ${won(childBurdenCorp)} · ③ ${won(corp3ChildCashNeed)}, ③은 전환비용·법인세를 증여자가 부담·대여로 충당하고 수증자는 증여세만 부담)`;
+
+  document.getElementById('giftTbody').innerHTML = `
+    <tr><td>5년 후 자산가치(100%)</td><td class="num">${won(scenarioA_full)}</td><td class="num">${won(scenarioB_full)}</td><td class="num">${won(scenarioB_full)}</td></tr>
+    <tr><td style="font-size:11.5px;color:var(--gray-600);">└ 부동산 시가(5년 후, 개인부동산 가치상승률 반영)</td><td class="num" style="font-size:11.5px;">${won(futurePropValue)}</td><td class="num" style="font-size:11.5px;">-</td><td class="num" style="font-size:11.5px;">-</td></tr>
+    <tr><td style="font-size:11.5px;color:var(--gray-600);">└ 5년 세후 임대료 누적</td><td class="num" style="font-size:11.5px;">${won(personalRentAccum5y)}</td><td class="num" style="font-size:11.5px;">-</td><td class="num" style="font-size:11.5px;">-</td></tr>
+    <tr><td>총 증여금액(증여세 과세대상 기준)</td><td class="num">${won(scenarioA_total)}</td><td class="num">${won(scenarioB_total)}</td><td class="num">${won(item1TotalNet)}</td></tr>
+    <tr><td>증여 방식</td><td class="num" style="font-size:11.5px;">수증자에게 부동산 직접증여</td><td class="num" style="font-size:11.5px;">수증자에게 주식 직접증여</td><td class="num" style="font-size:11.5px;">특정법인에 주식 증여+가수금</td></tr>
+    <tr><td>법인세(특정법인 부담) <span style="font-size:10.5px;color:var(--gray-600);">가수금으로 충당</span></td><td class="num">해당없음</td><td class="num">해당없음</td><td class="num">${won(corpTaxOnGift)}</td></tr>
+    <tr><td>가수금 대여 이자상당액(추가 무상이익)</td><td class="num">해당없음</td><td class="num">해당없음</td><td class="num">${won(gasugeumInterestBenefit)}</td></tr>
+    <tr><td>총 증여재산공제</td><td class="num">-${won(giftA.totalDeduct)}</td><td class="num">-${won(giftB.totalDeduct)}</td><td class="num">-${won(corp3TotalDeduction)}</td></tr>
+    <tr><td>총 과세표준</td><td class="num">${won(giftA.totalBase)}</td><td class="num">${won(giftB.totalBase)}</td><td class="num">${won(corp3TotalBase)}</td></tr>
+    <tr><td>총 증여세(납부세액, 신고세액공제 3% 반영)</td><td class="num">${won(giftA.totalTax)}</td><td class="num">${won(giftB.totalTax)}</td><td class="num">${won(corp3TotalTax)}</td></tr>
+    <tr><td>증여취득세(부동산 지분, 4.0%) <span style="font-size:10.5px;color:var(--gray-600);">수증자 부담</span></td><td class="num">${won(giftAcquisitionTax)}</td><td class="num">해당없음(주식은 취득세 없음)</td><td class="num">해당없음(주식은 취득세 없음)</td></tr>
+    <tr class="total"><td>세금 총액(취득세+법인세+증여세)</td><td class="num">${won(giftA.totalTax + giftAcquisitionTax)}</td><td class="num">${won(giftB.totalTax)}</td><td class="num">${won(corpTaxOnGift + corp3TotalTax)}</td></tr>
+  `;
+
+  // ---- 한눈에 보기: 누적 막대그래프 비교 (총비용 vs 수증자 자금출처, 각각 최적 표시) ----
+  document.getElementById('flowRootBox').innerHTML = `
+    <div class="br-lbl">5년 후 부동산 자산가치 (개인부동산 가치상승률 반영 기준)</div>
+    <div class="br-val">${won(futurePropValue)}</div>
+  `;
+
+  function pathStackBar(num, name, key, parentBurden, childBurden){
+    const total = Math.max(parentBurden + childBurden, 1e-9);
+    const parentPct = Math.max(0, parentBurden/total*100);
+    const childPct = Math.max(0, 100-parentPct);
+    const isBestTotal = bestTotal.key===key;
+    const isBestChild = bestChild.key===key;
+    const badges = (isBestTotal?'<span class="sb-badge total">★ 총비용 최적</span>':'') + (isBestChild?'<span class="sb-badge child">★ 수증자자금 최적</span>':'');
+    return `
+      <div class="stackbar-block">
+        <div class="stackbar-tag">
+          <span class="sb-name">${num} ${name}</span>
+          <span class="sb-total">총비용 ${won(parentBurden+childBurden)}</span>
+        </div>
+        ${badges ? '<div class="sb-badges">'+badges+'</div>' : ''}
+        <div class="stackbar-track">
+          <div class="stackbar-seg tax" style="width:${parentPct}%"></div>
+          <div class="stackbar-seg remain" style="width:${childPct}%"></div>
+        </div>
+        <div class="stackbar-vals">
+          <span class="sv-tax">증여자 부담 ${won(parentBurden)}</span>
+          <span class="sv-remain">수증자 부담 ${won(childBurden)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('flowBars').innerHTML =
+    pathStackBar('①', '개인 명의 유지 후 증여', 'personal', 0, totalCostPersonal) +
+    pathStackBar('②', '법인전환 후 주식 직접증여', 'corp', grandTotal, giftB.totalTax) +
+    pathStackBar('③', '특정법인 증여 + 가수금', 'corp3', grandTotal + corpTaxOnGift, corp3TotalTax);
+
+
+  // ---- 5년 후 수증자 증여세 비교 카드: 총세금 + 수증자 실부담을 한 카드에 정리 ----
+  document.getElementById('giftFlowBox').innerHTML = `
+    <div class="branch-col ${bestChild.key==='personal'?'win':''}">
+      <div class="branch-col-title"><span class="branch-num">①</span> 개인 명의 유지 후 증여${bestChild.key==='personal'?' <span class="crown">★ 유리</span>':''}</div>
+      <div class="branch-block">
+        <div class="bb-lbl">총세금 (취득세+증여세)</div>
+        <div class="bb-val">${won(totalCostPersonal)}</div>
+        <div class="bb-desc">취득세 ${won(giftAcquisitionTax)} + 증여세 ${won(giftA.totalTax)} (자산가치 ${won(scenarioA_total)} 기준, 수증자 ${shareholders.length}명 분할)</div>
+      </div>
+      <div class="branch-block">
+        <div class="bb-lbl">수증자 실부담 (자금출처 관점)</div>
+        <div class="bb-val">${won(childBurdenPersonal)}</div>
+        <div class="bb-desc">취득세·증여세 모두 수증자 납세의무 → 자금출처 소명 필요</div>
+      </div>
+    </div>
+    <div class="branch-col ${bestChild.key==='corp'?'win':''}">
+      <div class="branch-col-title"><span class="branch-num">②</span> 법인전환 후 주식 증여${bestChild.key==='corp'?' <span class="crown">★ 유리</span>':''}</div>
+      <div class="branch-block">
+        <div class="bb-lbl">총세금 (전환비용+법인증여세)</div>
+        <div class="bb-val">${won(totalCostCorp)}</div>
+        <div class="bb-desc">전환비용 ${won(grandTotal)} + 증여세 ${won(giftB.totalTax)} (자산가치 ${won(scenarioB_total)} 기준, 수증자 ${shareholders.length}명 분할)</div>
+      </div>
+      <div class="branch-block">
+        <div class="bb-lbl">수증자 실부담 (증여세만)</div>
+        <div class="bb-val">${won(childBurdenCorp)}</div>
+        <div class="bb-desc">전환비용 ${won(grandTotal)}은 원소유주(부모)가 부담 → 수증자는 증여세만 준비하면 됨</div>
+      </div>
+    </div>
+    <div class="branch-col ${bestChild.key==='corp3'?'win':''}">
+      <div class="branch-col-title"><span class="branch-num">③</span> 특정법인 증여+가수금${bestChild.key==='corp3'?' <span class="crown">★ 유리</span>':''}</div>
+      <div class="branch-block">
+        <div class="bb-lbl">총세금 (전환비용+법인세+증여세)</div>
+        <div class="bb-val">${won(totalCostScenario3)}</div>
+        <div class="bb-desc">전환비용 ${won(grandTotal)} + 법인세 ${won(corpTaxOnGift)} + 증여세 ${won(corp3TotalTax)}</div>
+      </div>
+      <div class="branch-block">
+        <div class="bb-lbl">수증자 실부담 (증여세만)</div>
+        <div class="bb-val">${won(corp3ChildCashNeed)}</div>
+        <div class="bb-desc">전환비용·법인세는 증여자 부담·무상대여로 충당 → 수증자는 증여세만 준비하면 됨</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('giftNoteBox').innerHTML = `
+    <b>총세금 비교(전환비용 포함)</b> — <b>${bestTotal.label}</b> 경로가 세 경로 중 총세금이 가장 적습니다(약 ${won(bestTotal.val)}).
+    개인 명의 유지 시나리오는 전환비용이 없는 대신 부동산 증여에 따른 <b>취득세(4.0%)</b>를 수증자가 추가로 부담하며, 법인전환 시나리오(②③)는 등록세·취득세·부대비용 등 <b>총 예상 전환비용(${won(grandTotal)})</b>을 원소유주가 먼저 지출합니다. ③은 여기에 특정법인이 부담할 <b>법인세(${won(corpTaxOnGift)})</b>가 추가되지만, 그만큼 증여세 과세표준이 줄어드는 구조입니다.
+    <br><br>
+    <b>수증자 자금출처 관점</b> — <b>${bestChild.label}</b> 경로에서 수증자가 실제로 마련해야 하는 자금이 가장 적습니다(약 ${won(bestChild.val)}).
+    개인 증여는 취득세·증여세 모두 수증자 명의로 납부해야 하는 반면, 법인전환 경로(②③)는 전환비용을 증여자가 미리 부담해두기 때문에 수증자는 상대적으로 적은 자금만 준비하면 됩니다. ③은 여기에 더해 특정법인의 법인세까지 증여자의 무상대여(가수금)로 충당하므로, 수증자가 당장 마련해야 하는 자금은 세 경로 중 가장 적어질 수 있습니다 — 다만 가수금은 부채로 남아 추후 상환·정리가 필요하고, 실질과세 리스크도 함께 검토해야 합니다.
+    <br><br>
+    신고세액공제 3%(상증법 §69)는 신고기한 내 자진신고를 전제로 반영했습니다. 배우자 유무, 10년 내 기존 증여 이력 등은 개별 사실관계에 따라 결과가 달라질 수 있으니 실제 신고 시 정밀 검토가 필요합니다.
+  `;
+
+  // ---- PPT 내보내기용 최종 결과값 노출 ----
+  window.pptData = {
+    shareholderCount: shareholders.length,
+    // 입력 전제
+    propEok, region, liabEok, capitalEok: capital/1e8, giftRatioPct: giftRatio*100,
+    personalPropGrowthPct: personalPropGrowth*100, acqCostEok, holdYears,
+    // 법인전환 비용 상세
+    acqTax, regTax, appraisalFee, advisorFee, totalTax, totalFees,
+    deferralApplied, cgTotal, immediateCG, gain,
+    grandTotal, corpTaxOnGift, gasugeumInterestBenefit, item1TotalNet,
+    // 5년차 부동산비율·주식가치 조정
+    rvRatio: rv.ratio, rvTotal, forcedTotal, gasugeumNeeded,
+    corp3Type, corp3MarketRate, gasugeumPrincipal, nationalCorpTax, item1TotalGross,
+    futurePropValue, scenarioA_full, scenarioA_total, scenarioB_full, scenarioB_total,
+    giftAcquisitionTax,
+    giftA_totalTax: giftA.totalTax, giftA_totalDeduct: giftA.totalDeduct, giftA_totalBase: giftA.totalBase,
+    giftB_totalTax: giftB.totalTax, giftB_totalDeduct: giftB.totalDeduct, giftB_totalBase: giftB.totalBase,
+    corp3TotalTax, corp3TotalDeduction, corp3TotalBase,
+    totalCostPersonal, totalCostCorp, totalCostScenario3,
+    childBurdenPersonal, childBurdenCorp, corp3ChildCashNeed,
+    bestTotal, bestChild,
+  };
+}
+
+async function exportPPT(){
+  const btn = document.getElementById('pptExportBtn');
+  const label = document.getElementById('pptExportBtnLabel');
+  if(btn.disabled) return;
+  const originalLabel = label.textContent;
+  btn.disabled = true;
+  label.textContent = '생성 중...';
+  try{
+    if(typeof PptxGenJS === 'undefined'){
+      alert('PPT 생성 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 후 다시 시도해주세요.');
+      return;
+    }
+    calc(); // 최신 입력값 기준으로 재계산 후 노출된 window.pptData 사용
+    const D = window.pptData;
+
+    const NAVY='3B2A1E', GOLD='8E753E', GOLD_LIGHT='F3ECDC', GREEN='1E7A45', WINE='8C3327', GRAY='727272', LINE='E5DDC8';
+    const FONT = 'Malgun Gothic';
+    const regionLabel = D.region==='metro' ? '수도권 과밀억제권역' : '비과밀억제권역/지방';
+
+    const pres = new PptxGenJS();
+    pres.layout = 'LAYOUT_WIDE'; // 13.33" x 7.5"
+    pres.defineSlideMaster({ title: 'PLAIN', background: { color: 'FFFFFF' } });
+
+    function addFooter(slide, pageNum){
+      slide.addText('임대부동산 법인전환 비용 시뮬레이터', { x:0.5, y:7.12, w:8, h:0.3, fontSize:9, color:GRAY, fontFace:FONT });
+      slide.addText(String(pageNum), { x:12.4, y:7.12, w:0.5, h:0.3, fontSize:9, color:GRAY, fontFace:FONT, align:'right' });
+    }
+    function slideTitle(slide, text, sub){
+      slide.addText(text, { x:0.5, y:0.4, w:12.3, h:0.55, fontSize:24, bold:true, color:NAVY, fontFace:FONT });
+      if(sub){
+        slide.addText(sub, { x:0.5, y:0.92, w:12.3, h:0.35, fontSize:12, color:GRAY, fontFace:FONT });
+      }
+    }
+    function statBox(slide, x, y, w, h, lbl, val, opts){
+      opts = opts || {};
+      slide.addShape('roundRect', { x, y, w, h, rectRadius:0.05, fill:{ color: opts.fill||'F6F5F3' }, line:{ color:LINE, width:1 } });
+      slide.addText(lbl, { x:x+0.2, y:y+0.15, w:w-0.4, h:0.35, fontSize:10.5, color:GRAY, fontFace:FONT });
+      slide.addText(val, { x:x+0.2, y:y+0.5, w:w-0.4, h:h-0.65, fontSize: opts.fontSize||16, bold:true, color: opts.color||NAVY, fontFace:FONT, valign:'top' });
+    }
+    function bulletBlock(slide, x, y, w, h, items, opts){
+      opts = opts || {};
+      slide.addText(items.map(function(t,i){
+        return { text:t, options:{ bullet:{ code: opts.code || '25CF' }, breakLine: i<items.length-1, paraSpaceAfter: opts.paraSpaceAfter||12 } };
+      }), { x, y, w, h, fontSize: opts.fontSize||12.5, color: opts.color||'333333', fontFace:FONT, valign:'top', lineSpacingMultiple:1.3 });
+    }
+    function headerRowCells(cols){
+      return cols.map(function(t){
+        return { text:t, options:{ bold:true, color:'FFFFFF', fill:{ color:NAVY }, fontSize:11, align: (t==='항목')?'left':'right', valign:'middle' } };
+      });
+    }
+    function dataRow(cells, opts){
+      opts = opts || {};
+      const base = { fontSize:10.5, color: opts.strong?NAVY:'333333', bold: !!opts.strong, valign:'middle' };
+      return cells.map(function(t, i){
+        return { text:t, options: Object.assign({}, base, { align: i===0?'left':'right', fill:{ color: opts.strong?GOLD_LIGHT:'FFFFFF' } }) };
+      });
+    }
+
+    // ================= Slide 1: 타이틀 =================
+    const s1 = pres.addSlide();
+    s1.background = { color: NAVY };
+    s1.addText('임대부동산 법인전환\n비용 및 증여플랜 비교', {
+      x:0.8, y:2.2, w:11.7, h:1.9, fontSize:34, bold:true, color:'FFFFFF', fontFace:FONT, lineSpacingMultiple:1.15,
+    });
+    s1.addText('개인 명의 유지 · 법인전환 후 직접증여 · 특정법인 증여+가수금 — 3가지 경로 비교', {
+      x:0.8, y:4.05, w:11.7, h:0.6, fontSize:15, color:GOLD_LIGHT, fontFace:FONT,
+    });
+    s1.addShape('line', { x:0.8, y:3.9, w:2.2, h:0, line:{ color:GOLD, width:2 } });
+    s1.addText(new Date().toLocaleDateString('ko-KR', {year:'numeric', month:'long', day:'numeric'}), {
+      x:0.8, y:6.6, w:6, h:0.4, fontSize:11, color:GOLD_LIGHT, fontFace:FONT,
+    });
+    s1.addText('Samsung Life Family Office', {
+      x:0.8, y:6.95, w:6, h:0.35, fontSize:10, color:'B8A578', fontFace:FONT,
+    });
+
+    // ================= Slide 2: 시뮬레이션 개요 및 전제 =================
+    const s2 = pres.addSlide();
+    slideTitle(s2, '시뮬레이션 개요 및 전제', '아래 입력값을 기준으로 5년 후 시점의 세 가지 증여 경로를 비교합니다.');
+    const assumptionCells = [
+      ['부동산 가액', (D.propEok).toLocaleString('ko-KR')+'억원'],
+      ['부채', (D.liabEok).toLocaleString('ko-KR')+'억원'],
+      ['법인 자본금(순자산가액 기준)', D.capitalEok.toFixed(2)+'억원'],
+      ['소재지역(취득세·등록세 중과 여부)', regionLabel],
+      ['취득가액(양도세 이월과세 계산용)', (D.acqCostEok).toLocaleString('ko-KR')+'억원'],
+      ['보유기간', D.holdYears+'년'],
+      ['증여 비율', D.giftRatioPct.toFixed(1)+'%'],
+      ['개인 명의 부동산 연간 가치상승률', D.personalPropGrowthPct.toFixed(1)+'%'],
+      ['수증자 인원수', D.shareholderCount+'명'],
+    ];
+    const aCols = 2, aRows = Math.ceil(assumptionCells.length/aCols);
+    const aCardW = 6.0, aCardH = 0.95, aGapX = 0.3, aGapY = 0.15, aStartX = 0.5, aStartY = 1.5;
+    assumptionCells.forEach(function(pair, i){
+      const col = i % aCols, r = Math.floor(i/aCols);
+      const x = aStartX + col*(aCardW+aGapX);
+      const y = aStartY + r*(aCardH+aGapY);
+      statBox(s2, x, y, aCardW, aCardH, pair[0], pair[1], { fontSize:15 });
+    });
+    addFooter(s2, 2);
+
+    // ================= Slide 3: 전략 흐름 (3가지 경로) =================
+    const s3 = pres.addSlide();
+    slideTitle(s3, '전략 흐름 — 3가지 증여 경로', '임대부동산 증여는 개인 유지와 법인전환 두 갈래로, 법인전환 경로는 5년 뒤 증여 방식이 다시 두 갈래로 나뉩니다.');
+    const paths = [
+      { num:'①', title:'개인 명의 유지 후 증여', steps:['부동산을 계속 개인 명의로 보유', '5년 후 부동산을 그대로 증여'], desc:'단순하고 빠르지만, 수증자가 증여세 전액을 본인 자금으로 마련해야 합니다.' },
+      { num:'②', title:'법인전환 후 주식 직접증여', steps:['부동산을 법인으로 전환(전환비용 발생)', '5년 후 부동산비율 80% 미만 조정', '수증자에게 주식 직접 증여'], desc:'전환비용을 증여자가 먼저 부담하지만, 수증자는 증여세만 준비하면 됩니다.' },
+      { num:'③', title:'특정법인 증여 + 가수금', steps:['부동산을 법인으로 전환(전환비용 발생)', '5년 후 부동산비율 80% 미만 조정', '특정법인에 주식 증여 + 법인세만큼 무이자 대여(가수금)'], desc:'법인세가 추가되지만 증여세 과세기준이 줄어, 수증자의 현금 부담이 가장 낮아질 수 있습니다.' },
+    ];
+    const pW = 3.95, pGap = 0.2, pX0 = 0.5, pY = 1.6, pH = 5.3;
+    paths.forEach(function(p, i){
+      const x = pX0 + i*(pW+pGap);
+      s3.addShape('roundRect', { x, y:pY, w:pW, h:pH, rectRadius:0.06, fill:{ color:'F6F5F3' }, line:{ color:LINE, width:1 } });
+      s3.addText(p.num+' '+p.title, { x:x+0.25, y:pY+0.2, w:pW-0.5, h:0.75, fontSize:14, bold:true, color:NAVY, fontFace:FONT, valign:'top' });
+      s3.addShape('line', { x:x+0.25, y:pY+1.0, w:pW-0.5, h:0, line:{ color:LINE, width:0.75 } });
+      bulletBlock(s3, x+0.25, pY+1.2, pW-0.5, 2.6, p.steps, { fontSize:11, code:'2192', paraSpaceAfter:10 });
+      s3.addText(p.desc, { x:x+0.25, y:pY+3.9, w:pW-0.5, h:1.3, fontSize:10, color:GRAY, fontFace:FONT, valign:'top', lineSpacingMultiple:1.3 });
+    });
+    addFooter(s3, 3);
+
+    // ================= Slide 4: 법인전환 비용 상세 내역 =================
+    const s4 = pres.addSlide();
+    slideTitle(s4, '법인전환 비용 상세 내역', regionLabel+' 기준, 부동산임대업은 취득세 감면 대상에서 제외되어 전액 세율을 적용합니다.');
+    const costHeader = headerRowCells(['항목', '적용 요율/기준', '금액']);
+    const costRows = [
+      costHeader,
+      dataRow(['취득세', (D.region==='metro'?'중과 9.4%':'표준 4.6%'), won(D.acqTax)]),
+      dataRow(['등록면허세(법인설립등기)', (D.region==='metro'?'중과 1.2%':'표준 0.4%'), won(D.regTax)]),
+      dataRow(['감정평가수수료', '기준시가 요율 자동산출', won(D.appraisalFee)]),
+      dataRow(['법무사·세무사 수수료', '통합 고정', won(D.advisorFee)]),
+      dataRow(['양도소득세(이월과세 적용 여부)', D.deferralApplied ? '조특법 §32 이월과세 적용 → 즉시 납부 없음' : '이월과세 미적용 → 즉시 납부', D.deferralApplied ? '0원 (이연)' : won(D.immediateCG)]),
+      dataRow(['전환비용 총액', '취득세+등록세+수수료+(미이연시 양도세)', won(D.grandTotal)], { strong:true }),
+    ];
+    s4.addTable(costRows, { x:0.5, y:1.15, w:12.3, h:3.3, colW:[5.2, 4.6, 2.5], border:{ type:'solid', color:LINE, pt:0.75 }, autoPage:false });
+    s4.addShape('roundRect', { x:0.5, y:4.75, w:12.3, h:1.9, rectRadius:0.06, fill:{ color:GOLD_LIGHT }, line:{ color:GOLD, width:1 } });
+    bulletBlock(s4, 0.8, 4.95, 11.7, 1.6, [
+      '이월과세(조특법 §32) 적용 시, 양도소득세는 즉시 과세되지 않고 법인이 부동산을 처분할 때까지 이연됩니다.',
+      '전환비용('+won(D.grandTotal)+')은 원소유주(증여자)가 부담하는 것으로 가정하며, 수증자 자금 부담에는 포함되지 않습니다.',
+    ], { fontSize:11.5, paraSpaceAfter:8 });
+    addFooter(s4, 4);
+
+    // ================= Slide 5: 5년차 부동산비율·주식가치 조정 =================
+    const s5 = pres.addSlide();
+    slideTitle(s5, '5년차 부동산비율·주식가치 조정', '주식가치 평가 시 부동산비율이 80% 이상이면 순자산가치 100%가 적용되어(상증법 §54), 사전에 80% 미만으로 조정합니다.');
+    statBox(s5, 0.5, 1.5, 3.9, 1.5, '5년차 실제 추세 부동산비율', D.rvRatio.toFixed(1)+'%', { fontSize:22, color: D.rvRatio>=80?WINE:GREEN });
+    statBox(s5, 4.6, 1.5, 3.9, 1.5, '조정 전 주식가치 총액', won(D.rvTotal), { fontSize:17 });
+    statBox(s5, 8.7, 1.5, 3.9, 1.5, '80% 미만 조정 후 주식가치 총액', won(D.forcedTotal), { fontSize:17, fill:GOLD_LIGHT });
+    s5.addShape('roundRect', { x:0.5, y:3.3, w:12.3, h:1.5, rectRadius:0.06, fill:{ color:'F6F5F3' }, line:{ color:LINE, width:1 } });
+    s5.addText([
+      { text:'80% 미만 조정에 필요한 가수금(또는 차입)', options:{ bold:true, color:NAVY, fontSize:12.5 } },
+    ], { x:0.8, y:3.5, w:11.7, h:0.35, fontFace:FONT });
+    s5.addText(won(D.gasugeumNeeded), { x:0.8, y:3.85, w:11.7, h:0.7, fontSize:22, bold:true, color:WINE, fontFace:FONT });
+    bulletBlock(s5, 0.5, 5.1, 12.3, 1.9, [
+      '5년차 총자산 대비 부동산비율을 80% 미만으로 낮추기 위해 현금성자산(가수금·대출 등)을 늘리는 것을 가정합니다.',
+      '가수금은 자산·부채가 동시에 증가하므로 순자산가치(자기자본) 자체에는 영향이 없습니다.',
+      '이 조정된 주식가치('+won(D.forcedTotal)+')를 기준으로 ②③ 시나리오의 증여가액을 산출합니다.',
+    ], { fontSize:11.5, paraSpaceAfter:10 });
+    addFooter(s5, 5);
+
+    // ================= Slide 6: 경로별 비교 요약 카드 =================
+    const s6 = pres.addSlide();
+    slideTitle(s6, '경로별 비교 요약', '전환비용·법인세는 증여자(부모) 부담, 증여세는 수증자 부담을 기준으로 산출');
+    const cards = [
+      { num:'①', label:'개인 명의 유지 후 증여', total:D.totalCostPersonal, child:D.childBurdenPersonal, childDesc:'취득세·증여세 모두 수증자 부담', key:'personal' },
+      { num:'②', label:'법인전환 후 주식 직접증여', total:D.totalCostCorp, child:D.childBurdenCorp, childDesc:'전환비용은 증여자 부담, 증여세만 수증자 부담', key:'corp' },
+      { num:'③', label:'특정법인 증여 + 가수금', total:D.totalCostScenario3, child:D.corp3ChildCashNeed, childDesc:'전환비용·법인세는 증여자 부담·대여로 충당', key:'corp3' },
+    ];
+    const cardW = 3.95, cGap = 0.2, cStartX = 0.5, cardY = 1.55, cardH = 5.35;
+    cards.forEach(function(c, i){
+      const x = cStartX + i*(cardW+cGap);
+      const isBestTotal = D.bestTotal.key===c.key;
+      const isBestChild = D.bestChild.key===c.key;
+      const highlighted = isBestTotal || isBestChild;
+      s6.addShape('roundRect', {
+        x, y:cardY, w:cardW, h:cardH, rectRadius:0.06,
+        fill:{ color: highlighted ? GOLD_LIGHT : 'F6F5F3' },
+        line:{ color: highlighted ? GOLD : LINE, width: highlighted ? 1.5 : 1 },
+      });
+      s6.addText(c.num+' '+c.label, { x:x+0.25, y:cardY+0.25, w:cardW-0.5, h:0.7, fontSize:14.5, bold:true, color:NAVY, fontFace:FONT, valign:'top' });
+      let badgeText = '';
+      if(isBestTotal && isBestChild) badgeText = '★ 총비용·자금 모두 유리';
+      else if(isBestTotal) badgeText = '★ 총비용 최적';
+      else if(isBestChild) badgeText = '★ 수증자자금 최적';
+      if(badgeText){
+        s6.addText(badgeText, { x:x+0.25, y:cardY+0.95, w:cardW-0.5, h:0.32, fontSize:10.5, bold:true, color:GREEN, fontFace:FONT });
+      }
+      s6.addShape('line', { x:x+0.25, y:cardY+1.45, w:cardW-0.5, h:0, line:{ color:LINE, width:0.75 } });
+      s6.addText('총세금 (전환비용 포함)', { x:x+0.25, y:cardY+1.65, w:cardW-0.5, h:0.3, fontSize:11, color:GRAY, fontFace:FONT });
+      s6.addText(won(c.total), { x:x+0.25, y:cardY+1.95, w:cardW-0.5, h:0.55, fontSize:19, bold:true, color:NAVY, fontFace:FONT });
+      s6.addText('수증자 실부담 (자금출처)', { x:x+0.25, y:cardY+2.75, w:cardW-0.5, h:0.3, fontSize:11, color:GRAY, fontFace:FONT });
+      s6.addText(won(c.child), { x:x+0.25, y:cardY+3.05, w:cardW-0.5, h:0.55, fontSize:19, bold:true, color:WINE, fontFace:FONT });
+      s6.addText(c.childDesc, { x:x+0.25, y:cardY+3.75, w:cardW-0.5, h:1.4, fontSize:10, color:GRAY, fontFace:FONT, valign:'top', lineSpacingMultiple:1.3 });
+    });
+    addFooter(s6, 6);
+
+    // ================= Slide 7: 5년 후 증여세 상세 비교표 =================
+    const s7 = pres.addSlide();
+    slideTitle(s7, '5년 후 증여세 상세 비교');
+    const tableRows = [
+      headerRowCells(['항목', '① 개인 명의 유지', '② 법인전환+직접증여', '③ 특정법인 증여+가수금']),
+      dataRow(['5년 후 자산가치(100%)', won(D.scenarioA_full), won(D.scenarioB_full), won(D.scenarioB_full)]),
+      dataRow(['총 증여금액(과세대상 기준)', won(D.scenarioA_total), won(D.scenarioB_total), won(D.item1TotalNet)]),
+      dataRow(['법인세(특정법인 부담)', '해당없음', '해당없음', won(D.corpTaxOnGift)]),
+      dataRow(['가수금 이자상당액', '해당없음', '해당없음', won(D.gasugeumInterestBenefit)]),
+      dataRow(['총 증여재산공제', '-'+won(D.giftA_totalDeduct), '-'+won(D.giftB_totalDeduct), '-'+won(D.corp3TotalDeduction)]),
+      dataRow(['총 과세표준', won(D.giftA_totalBase), won(D.giftB_totalBase), won(D.corp3TotalBase)]),
+      dataRow(['총 증여세(신고세액공제 반영)', won(D.giftA_totalTax), won(D.giftB_totalTax), won(D.corp3TotalTax)]),
+      dataRow(['증여취득세(부동산, 4.0%)', won(D.giftAcquisitionTax), '해당없음', '해당없음']),
+      dataRow(['세금 총액(취득세+법인세+증여세)', won(D.giftA_totalTax + D.giftAcquisitionTax), won(D.giftB_totalTax), won(D.corpTaxOnGift + D.corp3TotalTax)], { strong:true }),
+    ];
+    s7.addTable(tableRows, { x:0.5, y:1.05, w:12.3, h:5.6, colW:[4.3, 2.667, 2.667, 2.666], border:{ type:'solid', color:LINE, pt:0.75 }, autoPage:false });
+    addFooter(s7, 7);
+
+    // ================= Slide 8: ③ 법인증여+가수금 계산 상세 =================
+    const s8 = pres.addSlide();
+    slideTitle(s8, '③ 특정법인 증여 + 가수금 계산 상세', (D.corp3Type==='small'?'소규모 성실신고대상법인':'일반법인')+' 세율 적용, 대여이자율 '+D.corp3MarketRate.toFixed(2)+'%');
+    const stepW = 2.9, stepGap = 0.18, stepX0 = 0.5, stepY = 1.5, stepH = 2.6;
+    const stepData = [
+      { title:'1단계 — 주식 증여', lines:['주식 증여가액 (5년 후 주식가치)', won(D.scenarioB_total)] },
+      { title:'2단계 — 법인세', lines:['법인세 상당액 ('+(D.corp3Type==='small'?'소규모':'일반')+' 세율)', won(D.corpTaxOnGift)] },
+      { title:'3단계 — 가수금 대여', lines:['가수금 원금(법인세 상당액) → 이자상당액', won(D.gasugeumPrincipal)+' → '+won(D.gasugeumInterestBenefit)] },
+      { title:'4단계 — 1호 합산 총이익', lines:['주식증여이익(세후)+대여이자상당액', won(D.item1TotalNet)] },
+    ];
+    stepData.forEach(function(st, i){
+      const x = stepX0 + i*(stepW+stepGap);
+      s8.addShape('roundRect', { x, y:stepY, w:stepW, h:stepH, rectRadius:0.06, fill:{ color:'F6F5F3' }, line:{ color:LINE, width:1 } });
+      s8.addText(st.title, { x:x+0.2, y:stepY+0.2, w:stepW-0.4, h:0.6, fontSize:12, bold:true, color:NAVY, fontFace:FONT, valign:'top' });
+      s8.addText(st.lines[0], { x:x+0.2, y:stepY+0.95, w:stepW-0.4, h:0.6, fontSize:9.5, color:GRAY, fontFace:FONT, valign:'top' });
+      s8.addText(st.lines[1], { x:x+0.2, y:stepY+1.55, w:stepW-0.4, h:0.9, fontSize:13, bold:true, color:NAVY, fontFace:FONT, valign:'top' });
+      if(i<stepData.length-1){
+        s8.addText('→', { x:x+stepW, y:stepY+1.0, w:stepGap, h:0.6, fontSize:16, color:GOLD, align:'center', fontFace:FONT });
+      }
+    });
+    s8.addShape('roundRect', { x:0.5, y:4.4, w:12.3, h:2.3, rectRadius:0.06, fill:{ color:GOLD_LIGHT }, line:{ color:GOLD, width:1 } });
+    s8.addText('§45의5② 한도 검토 및 최종 세액', { x:0.8, y:4.6, w:11.7, h:0.4, fontSize:13, bold:true, color:NAVY, fontFace:FONT });
+    bulletBlock(s8, 0.8, 5.05, 11.7, 1.5, [
+      '직접 증여받았다면의 증여세 상당액에서 법인세 상당액(지방소득세 제외)을 차감한 금액을 한도로 하여, 원칙 증여세와 한도액 중 작은 금액이 최종 세액으로 결정됩니다(상증법 §45의5②).',
+      '수증자·증여자 구성에 따라 배분되는 최종 예상 납부세액 합계는 '+won(D.corp3TotalTax)+'입니다(신고세액공제 3% 반영).',
+    ], { fontSize:11, paraSpaceAfter:8 });
+    addFooter(s8, 8);
+
+    // ================= Slide 9: 결론 및 유의사항 =================
+    const s9 = pres.addSlide();
+    slideTitle(s9, '결론 및 유의사항');
+    s9.addShape('roundRect', { x:0.5, y:1.15, w:12.3, h:1.7, rectRadius:0.06, fill:{ color:GOLD_LIGHT }, line:{ color:GOLD, width:1 } });
+    s9.addText([
+      { text:'총세금 기준 최적 경로: ', options:{ bold:true, color:NAVY, fontSize:13 } },
+      { text: D.bestTotal.label+' (약 '+won(D.bestTotal.val)+')', options:{ color:NAVY, fontSize:13 } },
+      { text:'\n수증자 자금출처 기준 최적 경로: ', options:{ bold:true, color:NAVY, fontSize:13, breakLine:false } },
+      { text: D.bestChild.label+' (약 '+won(D.bestChild.val)+')', options:{ color:NAVY, fontSize:13 } },
+    ], { x:0.8, y:1.4, w:11.7, h:1.2, fontFace:FONT, lineSpacingMultiple:1.4, valign:'top' });
+    bulletBlock(s9, 0.8, 3.15, 11.7, 3.6, [
+      '개인 명의 유지: 전환비용은 없으나, 부동산 증여에 따른 취득세(4.0%)를 수증자가 추가로 부담합니다.',
+      '법인전환 후 직접증여: 등록세·취득세 등 총 전환비용('+won(D.grandTotal)+')을 원소유주(증여자)가 먼저 부담합니다.',
+      '특정법인 증여+가수금: 법인세('+won(D.corpTaxOnGift)+')만큼 증여자가 무이자로 대여(가수금)하여 증여세 과세표준을 낮추되, 가수금은 부채로 남아 추후 상환·정리가 필요하며 실질과세 리스크도 함께 검토해야 합니다.',
+      '신고세액공제 3%(상증법 §69)는 신고기한 내 자진신고를 전제로 반영했습니다. 배우자 유무, 10년 내 기존 증여 이력 등 개별 사실관계에 따라 실제 세액은 달라질 수 있습니다.',
+    ], { fontSize:12.5, paraSpaceAfter:14 });
+    addFooter(s9, 9);
+
+    const fname = '법인전환비용_증여플랜_비교_' + new Date().toISOString().slice(0,10) + '.pptx';
+    await pres.writeFile({ fileName: fname });
+  } catch(err){
+    console.error(err);
+    alert('PPT 생성 중 오류가 발생했습니다: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    label.textContent = originalLabel;
+  }
+}
+
+calc();
+renderDonorRows();
+renderShRows();
+</script>
+</body>
+</html>
